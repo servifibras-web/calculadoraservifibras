@@ -94,6 +94,26 @@ en los primeros ~0,2 s de la nota y hacen falta al menos dos medidas que coincid
 (sonido "de bar") puede hacer que una nota larga cuente dos veces. Un teclado con timbre de órgano o coro que mezcla notas puede dar
 octavas equivocadas. Nada de esto se pudo probar con un piano real: ver "Pruebas".
 
+## Probador del micrófono
+
+Una página aparte para probar el piano con el celular **sin pasar por la pregunta de adultos**: `gioval/probador.html`.
+
+**Cómo se abre**
+- Desde la primera pantalla ("¿Quién juega?"): el enlace chico **🎤 Probar el micrófono**, debajo de los jugadores.
+- Directo por la dirección: `.../gioval/probador.html` (se puede guardar como marcador).
+
+**Cómo se usa**
+1. Tocar **Tocar para empezar** (el navegador pide el permiso del micrófono la primera vez).
+2. Tocar una tecla del piano. En letras enormes aparece la última nota detectada (por ejemplo "Mi 4"), su frecuencia en Hz y cuántos cents está más grave o más aguda.
+3. Más abajo se ve lo que mide el micrófono en este instante, la barra de volumen contra el mínimo (la rayita roja) y, si se ignoró un sonido, el motivo en castellano (muy suave, sonaba la nota anterior, no se supo qué nota era, fuera de rango).
+4. **Sensibilidad**: es el mismo control del panel de adultos. Ojo, el número es el volumen mínimo: más a la izquierda = oye lo más suave, más a la derecha = oye solo lo fuerte.
+5. **Afinación**: "🎵 Tocá un La" y "↺ Volver a cero", igual que en el panel de adultos.
+6. **📋 Copiar resultado**: copia un texto corto con el aparato, la frecuencia de muestreo, la sensibilidad, la afinación y las últimas 12 detecciones (nota, Hz, cents, nivel) y los últimos 12 sonidos ignorados con su motivo. Se pega en el chat tal cual. Si el aparato no deja copiar solo, aparece un cuadro con el texto ya seleccionado. **📤 Compartir** aparece solo si el aparato lo permite.
+
+**Qué guarda y qué manda**: nada se manda a ningún lado y no toca el progreso de los chicos. Lo único que queda guardado en el aparato es la **afinación** (es la misma de la app: si se calibra acá, el juego la usa). La lista de detecciones y la sensibilidad se pierden al cerrar la página.
+
+**Para programadores**: `js/core/probador.js` usa el mismo proveedor `microfono` que la isla Música (no tiene su propia detección), y los textos salen de `probador.*` en `js/i18n/es-AR.js` y `en.js` (más las claves `musica.vivo.*`, `musica.motivo.*` y `musica.afin.*`, que se reutilizan). Está en la precarga de `sw.js`. Pruebas: `t_probador_*` en `tests/correr.py`.
+
 ## Sonido (`js/core/sonido.js`)
 
 Los instrumentos son "voces" intercambiables.
@@ -124,7 +144,7 @@ encendido, se detiene), e instrumentos/muestras intercambiables.
 
 Para el micrófono de Música hay pruebas con audio sintético de teclado tocado por el micrófono falso de Chrome (`senal_notas` en `tests/lib.py`):
 los 7 naturales Do4–Do5 más Mi3/Mi4/Mi5 en 3 timbres y con el piano afinado, −30 y +30 cents; piano −50 cents con "pedido Mi → tocar Mi = acierto, tocar Do = error";
-dos frecuencias de muestreo; rango 80–1200 Hz y ruido; afinación automática y calibración con un La; notas repetidas y sostenidas; lectura en vivo y motivos.
+dos frecuencias de muestreo; rango 80–1200 Hz y ruido; afinación automática y calibración con un La; notas repetidas y sostenidas; lectura en vivo y motivos; el probador del micrófono (abrir, notas, copiar el informe, motivos, tamaños de pantalla, textos).
 
 **No se prueba en emulación:** la detección de un piano real por el micrófono de un teléfono real (ruido, distancia,
 umbral). Eso se verifica a mano.

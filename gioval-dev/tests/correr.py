@@ -892,7 +892,7 @@ def t_pixeles(C):
             ctx = C.banco.contexto(v); pg = abrir(ctx, C.url + ruta, store=STORE_KID, semilla=777, errores=None, congelar=True); instalar_speak(pg)
             pg.evaluate("document.getElementById('nameBox').classList.remove('show')")
             def f(tag): foto(pg, "cmp_%s_%s_%s" % (v, tag, nombre))
-            pg.evaluate("renderWho(); show('who')"); f("who"); entrar(pg, "Vale")
+            pg.evaluate("renderWho(); show('who'); document.querySelectorAll('.probLink').forEach(e=>e.style.display='none')"); f("who"); entrar(pg, "Vale")   # el enlace 'Probar el micrófono' es nuevo: se oculta para comparar el resto
             if nombre == "nueva": RECT[v] = pg.evaluate("(()=>{ const b=[...document.querySelectorAll('#islands .island')].find(x=>x.innerText.includes('Letras')).getBoundingClientRect(); return [b.left,b.top,b.right,b.bottom]; })()")
             pg.evaluate("document.querySelectorAll('#islands .island').forEach(b=>{ if(b.innerText.includes('Misiones')||b.innerText.includes('Ritmo')) b.style.display='none'; })"); f("mapa")   # Misiones y Ritmo son nuevas: se oculta su tarjeta para comparar el resto del mapa
             pg.click(".island:has-text('Música')"); pg.wait_for_timeout(150); f("menu_musica")
@@ -1709,7 +1709,7 @@ def t_i18n_completitud(C):
     usadas = set()
     for f in list((APP / "js" / "core").rglob("*.js")) + list((APP / "js" / "islas").rglob("*.js")) + list((APP / "js" / "datos").rglob("*.js")):
         txt = f.read_text(encoding="utf-8")
-        usadas |= set(re.findall(r'"((?:app|menu|motor|tap|adultos|informe|respaldo|almacen|idioma|voz|proximas|musica|numeros|letras|dominio|misiones|ritmo)\.[a-z0-9_.]+)"', txt))
+        usadas |= set(re.findall(r'"((?:app|menu|motor|tap|adultos|informe|respaldo|almacen|idioma|voz|proximas|musica|numeros|letras|dominio|misiones|ritmo|probador)\.[a-z0-9_.]+)"', txt))
     for f in [APP / "index.html"] + list((APP / "js" / "islas").rglob("*.js")):
         usadas |= set(re.findall(r'data-i18n(?:-html|-title|-placeholder)?="([^"]+)"', f.read_text(encoding="utf-8")))
     dinam = [k for k in usadas if k.endswith(".") or k.endswith("_")]
@@ -3484,6 +3484,225 @@ def t_dd_no_toca(C):
     verificar("DE A DOS" not in pg.evaluate("reportText()"), "informe sin sección")
     pg.evaluate("S.run++; resetFlow(); goMap(); store.time['Giovanni|'+today()]=0"); llegar_al_tope(pg, "Números")
     verificar(pg.evaluate("document.getElementById('capBox').classList.contains('show')"), "el tope del motor sigue funcionando en una sesión suelta"); ctx.close()
+
+# ---------------------------------------------------------------- probador del micrófono (probador.html)
+PB_STUBS = """
+  window.__copiado=null; window.__compartido=null; window.__modoCopia='ok';
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:function(x){ if(window.__modoCopia==='ok'){ window.__copiado=x; return Promise.resolve(); } return Promise.reject(new Error('sin permiso')); }}});
+  navigator.share=function(d){ window.__compartido=d; return Promise.resolve(); };
+  var __ec=document.execCommand.bind(document); document.execCommand=function(c){ if(c==='copy'&&window.__modoCopia!=='ok') return false; return __ec.apply(document,arguments); };
+"""
+JS_PB_CAJA = """(()=>{ const W=innerWidth, H=innerHeight, out=[];
+  const sel='button,a[href],input,select,textarea,.pbNota,.pbLectura,.pbCaja,.pbLog,.pbCartel';
+  const vis=e=>{ for(let p=e;p&&p!==document.body;p=p.parentElement){ const c=getComputedStyle(p); if(c.display==='none'||c.visibility==='hidden') return false; } const r=e.getBoundingClientRect(); return r.width>0&&r.height>0; };
+  const nom=e=>(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/).join('.'):'')||e.tagName;
+  if(document.documentElement.scrollWidth>W+1) out.push('desborde horizontal '+document.documentElement.scrollWidth+'>'+W);
+  document.querySelectorAll(sel).forEach(e=>{ if(!vis(e)) return; const r=e.getBoundingClientRect();
+    if(r.right>W+1||r.left<-1) out.push('fuera de pantalla (horizontal) '+nom(e)+' '+Math.round(r.left)+'..'+Math.round(r.right));
+    if(e.matches('button,a[href],select,input[type=range],textarea')&&(r.width<47.5||r.height<47.5)) out.push('chico '+nom(e)+' '+Math.round(r.width)+'x'+Math.round(r.height));
+    if(e.matches('.pbNota,.pbLectura')&&e.scrollWidth>e.clientWidth+1) out.push('texto cortado '+nom(e)); });
+  return out; })()"""
+
+def pb_abrir(C, wav=None, vista="360x700", idioma=None, stubs=True, extra=""):
+    """Abre probador.html (con el micrófono falso de Chrome si hay wav). Devuelve (banco, ctx, pg, errores)."""
+    b = con_microfono_falso(C, wav) if wav else Banco(C.pw); err = []
+    ctx = b.contexto(vista, permissions=["microphone"])
+    ini = (PB_STUBS if stubs else "") + ("localStorage.setItem('gioval_idioma','%s');" % idioma if idioma else "") + extra
+    pg = abrir(ctx, C.url + "/probador.html", errores=err, rapido=False, extra_init=ini)
+    return b, ctx, pg, err
+
+def pb_wav(notas, cents=0, nombre="pb", tiempos=None):
+    x, _ = senal_notas(notas, timbre="piano", cents=cents, tiempos=tiempos or [1.2 + 1.3 * i for i in range(len(notas))], dur=1.2, suelta=0.7)
+    SALIDA.mkdir(exist_ok=True); return a_wav(x, SALIDA / ("%s_%d.wav" % (nombre, os.getpid()))), len(x) / SR_AUDIO
+
+@prueba("probador del micrófono: se abre desde ¿Quién juega? (sin la pregunta de adultos) y por la dirección; no enciende el micrófono solo; Volver regresa")
+def t_probador_abrir(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_KID, errores=err); instalar_speak(pg)
+    pg.evaluate("document.getElementById('nameBox').classList.remove('show')")
+    igual(pg.evaluate("document.querySelector('.screen.active').id"), "who")
+    r = pg.evaluate("(()=>{ const a=document.querySelector('.probLink a'), b=a.getBoundingClientRect(); return {txt:a.textContent, href:a.getAttribute('href'), w:b.width, h:b.height, dentro:b.bottom<=innerHeight&&b.right<=innerWidth&&b.left>=0}; })()")
+    igual(r["txt"], "🎤 Probar el micrófono", "texto del enlace"); igual(r["href"], "probador.html"); verificar(r["w"] >= 47.5 and r["h"] >= 47.5 and r["dentro"], "el enlace es chico o queda fuera de la pantalla: %s" % r)
+    pg.click(".probLink a"); pg.wait_for_url("**/probador.html"); esperar_listo(pg)
+    verificar(not pg.evaluate("document.getElementById('gateBox')"), "no tiene que pedir la pregunta de adultos")
+    igual(pg.evaluate("document.getElementById('pbStart').textContent"), "Tocar para empezar")
+    igual(pg.evaluate("document.title"), "🎤 Probador del micrófono")
+    igual(pg.evaluate("Gioval.entrada.proveedores.microfono.activo"), False, "el micrófono no puede encenderse solo")
+    pg.click("#pbVolver"); pg.wait_for_url("**/index.html"); esperar_listo(pg)
+    igual(pg.evaluate("document.querySelector('.screen.active').id"), "who", "Volver deja en ¿Quién juega?")
+    # por la dirección, directo
+    pg2 = abrir(ctx, C.url + "/probador.html", errores=err)
+    verificar(pg2.evaluate("!!document.getElementById('pbStart')") and pg2.evaluate("!!Gioval.probador"), "no abrió por la dirección")
+    # nada de lo del progreso de los chicos: el probador no carga el almacén
+    igual(pg2.evaluate("typeof store"), "undefined", "el probador no debe cargar el progreso de los chicos"); verificar(not err, str(err)); ctx.close()
+
+@prueba("probador del micrófono: reconoce Do 4, Mi 4 y Sol 4 de un piano sintético afinado y desafinado −40 cents (nota, Hz, cents, volumen, registro)")
+def t_probador_notas(C):
+    resumen = []
+    for cents in (0, -40):
+        wav, dur = pb_wav([60, 64, 67], cents, "pb_notas"); b, ctx, pg, err = pb_abrir(C, wav)
+        try:
+            pg.click("#pbStart"); pg.wait_for_function("Gioval.entrada.proveedores.microfono.activo", timeout=4000)
+            igual(pg.evaluate("document.getElementById('pbStart').textContent"), "⏹ Detener")
+            pg.wait_for_function("Gioval.probador.estado.det.length>=3", timeout=int(dur * 1000 + 4000)); pg.wait_for_timeout(400)
+            det = pg.evaluate("Gioval.probador.estado.det")
+            igual([d["midi"] for d in det], [60, 64, 67], "notas detectadas con piano %+d cents" % cents)
+            for d, m in zip(det, (60, 64, 67)):
+                f = 440 * 2 ** ((m - 69) / 12) * 2 ** (cents / 1200)
+                verificar(abs(d["hz"] - f) / f < 0.012, "%s: %.1f Hz y se esperaban ≈%.1f" % (m, d["hz"], f))
+                esp = cents + 7     # el timbre simulado suma ≈ +7 cents de estiramiento
+                verificar(abs(d["cents"] - esp) <= 14, "cents de %s: %s (esperado ≈%s)" % (m, d["cents"], esp)); verificar(d["v"] > 0.008, "nivel %s" % d["v"])
+            # la pantalla: nota grande = la última (Sol 4), Hz, desvío en palabras, volumen contra el mínimo y el registro con las tres
+            tx = pg.evaluate("({nota:pbNota.textContent, hz:pbHz.textContent, des:pbDesvio.textContent, niv:pbNivelTxt.textContent, estado:pbEstado.textContent, log:[...document.querySelectorAll('#pbLog li.nota .fila')].map(x=>x.textContent)})")
+            igual(tx["nota"], "Sol 4"); verificar(re.fullmatch(r"39[12],\d Hz", tx["hz"].replace("\xa0", " ")) or re.fullmatch(r"3[89]\d,\d Hz", tx["hz"]), "Hz en pantalla: %s" % tx["hz"])
+            verificar(("más grave" in tx["des"] or "más aguda" in tx["des"] or "afinada" in tx["des"]), "desvío: %s" % tx["des"])
+            if cents == -40: verificar("más grave" in tx["des"], "el piano −40 se lee más grave: %s" % tx["des"])
+            verificar("mínimo 8" in tx["niv"] and "Volumen" in tx["niv"], tx["niv"]); verificar("Escuchando" in tx["estado"], tx["estado"])
+            igual([x.split(" · ")[0] for x in tx["log"]], ["Sol 4", "Mi 4", "Do 4"], "registro en pantalla (la más nueva arriba)")
+            # la sensibilidad se mueve y se refleja
+            pg.evaluate("(()=>{ const s=document.getElementById('pbSens'); s.value=20; s.dispatchEvent(new Event('input')); })()"); pg.wait_for_timeout(150)
+            verificar("mínimo 20" in pg.evaluate("pbNivelTxt.textContent"), "la sensibilidad no se refleja: " + pg.evaluate("pbNivelTxt.textContent"))
+            pg.click("#pbStart"); pg.wait_for_timeout(200); igual(pg.evaluate("Gioval.entrada.proveedores.microfono.activo"), False, "Detener apaga el micrófono")
+            igual(pg.evaluate("document.getElementById('pbStart').textContent"), "Tocar para empezar")
+            verificar(not err, str(err)); ctx.close(); resumen.append("%+d: %s" % (cents, " ".join("%s %d%+d" % (nombre_nota(d["midi"]), round(d["hz"]), d["cents"]) for d in det)))
+        finally: b.cerrar()
+    return "; ".join(resumen)
+
+@prueba("probador del micrófono: 'Copiar resultado' copia un informe con el aparato, la frecuencia de muestreo, la sensibilidad, la afinación y las detecciones; hay respaldo manual y 'Compartir'")
+def t_probador_copiar(C):
+    wav, dur = pb_wav([60, 64, 67], -40, "pb_copia"); b, ctx, pg, err = pb_abrir(C, wav)
+    try:
+        verificar(pg.evaluate("document.getElementById('pbCompartir').classList.contains('oculto')") is False, "Compartir tiene que verse cuando el aparato lo permite")
+        pg.click("#pbStart"); pg.wait_for_function("Gioval.probador.estado.det.length>=3", timeout=int(dur * 1000 + 5000)); pg.wait_for_timeout(300)
+        pg.click("#pbCopiar"); pg.wait_for_function("window.__copiado!==null", timeout=3000)
+        rep = pg.evaluate("window.__copiado"); ua = pg.evaluate("navigator.userAgent")
+        for pieza in ("PROBADOR DEL MICRÓFONO", "Aparato: " + ua, "Frecuencia de muestreo:", "Sensibilidad (volumen mínimo): 8 de 30", "Afinación del piano:", "Micrófono: encendido", "DETECCIONES", "Do 4 (MIDI 60)", "Mi 4 (MIDI 64)", "Sol 4 (MIDI 67)", "SONIDOS IGNORADOS"):
+            verificar(pieza in rep, "al informe le falta %r:\n%s" % (pieza, rep))
+        verificar(re.search(r"Frecuencia de muestreo: (44100|48000|\d{5}) Hz", rep), "muestreo")
+        filas = [l for l in rep.split("\n") if l.startswith("#") and "| ok" in l]
+        igual(len(filas), 3, "filas de detección"); verificar(all(re.search(r"\| \d+\.\d Hz \| [+-]?\d+ cents \| crudo \S+ \S+ [+-]?\d+ \| afinación [+-]?\d+ \| nivel \d+ \| ok$", l) for l in filas), "formato de las filas: %s" % filas)
+        verificar(pg.evaluate("document.getElementById('pbAviso').classList.contains('show')"), "no mostró el aviso de copiado"); igual(pg.evaluate("document.getElementById('pbCopiaBox').classList.contains('show')"), False)
+        # sin portapapeles (y sin execCommand): aparece el cuadro con el texto ya seleccionado
+        pg.evaluate("window.__modoCopia='falla'"); pg.click("#pbCopiar"); pg.wait_for_selector("#pbCopiaBox.show", timeout=3000); pg.wait_for_timeout(200)
+        r = pg.evaluate("(()=>{ const t=document.getElementById('pbCopiaTxt'); return {v:t.value, sel:t.selectionEnd-t.selectionStart, n:t.value.length}; })()")
+        verificar("Mi 4 (MIDI 64)" in r["v"] and r["sel"] == r["n"] and r["n"] > 200, "cuadro de copia manual: %s" % {k: (v if k != "v" else v[:40]) for k, v in r.items()})
+        pg.click("#pbCopiaCerrar"); igual(pg.evaluate("document.getElementById('pbCopiaBox').classList.contains('show')"), False)
+        # compartir
+        pg.click("#pbCompartir"); pg.wait_for_function("window.__compartido!==null", timeout=3000)
+        verificar("Sol 4 (MIDI 67)" in pg.evaluate("window.__compartido.text"), "el texto compartido")
+        # borrar la lista
+        pg.click("#pbLimpiar"); igual(pg.evaluate("Gioval.probador.estado.det.length"), 0); igual(pg.evaluate("document.getElementById('pbNota').textContent"), "–")
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    # sin navigator.share el botón Compartir no aparece
+    ctx2 = C.banco.contexto("360x700"); pg2 = abrir(ctx2, C.url + "/probador.html", extra_init="Object.defineProperty(navigator,'share',{value:undefined,configurable:true});", errores=C.err)
+    verificar(pg2.evaluate("document.getElementById('pbCompartir').classList.contains('oculto')"), "Compartir no debería verse sin navigator.share"); ctx2.close()
+    return "informe de %d líneas" % len(rep.split("\n"))
+
+@prueba("probador del micrófono: motivos de sonidos ignorados (muy suave) y fuera de rango, error de permiso, y 'Tocá un La' calibra la afinación")
+def t_probador_motivos(C):
+    # Mi 4 normal, Mi 4 muy suave (se ignora), Do 2 (fuera de rango)
+    x1, _ = senal_notas([64], tiempos=[1.5], dur=1.2, suelta=0.8, amp=0.3); x2, _ = senal_notas([64], tiempos=[3.5], dur=1.2, suelta=0.8, amp=0.03); x3, _ = senal_notas([36], tiempos=[5.5], dur=1.2, suelta=0.8, amp=0.3)
+    np = __import__("numpy"); n = max(len(x1), len(x2), len(x3)); x = np.zeros(n, dtype=np.float32)
+    for y in (x1, x2, x3): x[:len(y)] += y
+    SALIDA.mkdir(exist_ok=True); wav = a_wav(np.clip(x, -1, 1).astype(np.float32), SALIDA / ("pb_motivos_%d.wav" % os.getpid())); b, ctx, pg, err = pb_abrir(C, wav)
+    try:
+        # sensibilidad al mínimo de "escucha": el Mi suave (amp .03) queda por debajo del volumen mínimo y se ignora por "muy suave"
+        pg.evaluate("(()=>{ const s=document.getElementById('pbSens'); s.value=30; s.dispatchEvent(new Event('input')); })()")
+        pg.click("#pbStart"); pg.wait_for_function("Gioval.probador.estado.ign.some(x=>x.motivo==='fuera_rango')", timeout=int(n / SR_AUDIO * 1000 + 3000)); pg.wait_for_timeout(300)
+        mot = pg.evaluate("Gioval.probador.estado.ign.map(x=>x.motivo)"); verificar("bajo" in mot and "fuera_rango" in mot, "motivos: %s" % mot)
+        igual(pg.evaluate("Gioval.probador.estado.det.map(d=>d.midi)"), [64], "solo el Mi fuerte es una detección")
+        log = pg.evaluate("[...document.querySelectorAll('#pbLog li.ign .fila')].map(x=>x.textContent)"); verificar(any("muy suave" in l for l in log) and any("fuera de rango" in l for l in log), "registro: %s" % log)
+        verificar("Sensibilidad (volumen mínimo): 30 de 30" in pg.evaluate("Gioval.probador.informe()"), "el informe tiene que decir la sensibilidad elegida")
+        pg.evaluate("window.__modoCopia='ok'"); pg.click("#pbCopiar"); pg.wait_for_function("window.__copiado!==null"); rep = pg.evaluate("window.__copiado")
+        verificar("ignorado: bajo" in rep and "ignorado: fuera_rango" in rep, "el informe no lista los ignorados:\n" + rep)
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    # un La −35 cents: "Tocá un La" enciende solo el micrófono, mide, y la afinación queda guardada y a la vista
+    x, _ = senal_notas([69], timbre="piano", cents=-35, tiempos=[2.5], dur=1.5, suelta=1.0); SALIDA.mkdir(exist_ok=True); wav = a_wav(x, SALIDA / ("pb_la_%d.wav" % os.getpid())); b, ctx, pg, err = pb_abrir(C, wav)
+    try:
+        pg.click("#pbAfinLa"); pg.wait_for_function("document.getElementById('pbAfinMsg').textContent.includes('Listo')", timeout=9000)
+        verificar(pg.evaluate("Gioval.entrada.proveedores.microfono.activo"), "Tocá un La tiene que encender el micrófono")
+        c = pg.evaluate("Gioval.entrada.proveedores.microfono.afinacion()"); verificar(abs(c + 28) <= 12, "afinación medida %s" % c)
+        verificar("a mano" in pg.evaluate("pbAfinInfo.textContent") and "grave" in pg.evaluate("pbAfinInfo.textContent"), pg.evaluate("pbAfinInfo.textContent"))
+        igual(pg.evaluate("Gioval.probador.estado.det.length"), 0, "la nota de calibración no es una detección")
+        pg.click("#pbAfinCero"); igual(pg.evaluate("Gioval.entrada.proveedores.microfono.afinacion()"), 0); verificar("Afinación en cero" in pg.evaluate("pbAfinMsg.textContent"))
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    # sin permiso: mensaje claro y sin errores
+    b = Banco(C.pw); err = []
+    try:
+        ctx = b.contexto("360x700"); pg = abrir(ctx, C.url + "/probador.html", errores=err, rapido=False, extra_init="navigator.mediaDevices.getUserMedia=function(){ return Promise.reject(new DOMException('no','NotAllowedError')); };")
+        pg.click("#pbStart"); pg.wait_for_selector("#pbError:not(.oculto)", timeout=3000)
+        verificar("No tengo permiso" in pg.evaluate("pbError.textContent"), pg.evaluate("pbError.textContent")); igual(pg.evaluate("Gioval.entrada.proveedores.microfono.activo"), False)
+        verificar("error (NotAllowedError)" in pg.evaluate("Gioval.probador.informe()"), "el informe tendría que decir el error")
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    return "motivos %s; La −35 → %.0f cents; permiso denegado" % (mot, c)
+
+@prueba("probador del micrófono: sin desbordes ni toques chicos en 360x700, 740x330 y 820x1180 (con registro lleno y cartel de copia manual, en español e inglés)")
+def t_probador_pantallas(C):
+    mal = []
+    for v in ("360x700", "740x330", "820x1180"):
+        for idioma in (None, "en"):
+            b, ctx, pg, err = pb_abrir(C, None, vista=v, idioma=idioma)
+            try:
+                # la nota grande y el botón de empezar se ven sin desplazar (antes de agregar textos largos de error)
+                pg.evaluate("Gioval.entrada.emitir({tipo:'nota',midi:68,midiFloat:68.2,cents:20,hz:415.3,afinacion:0,fuerza:.5})"); pg.wait_for_timeout(500)
+                g = pg.evaluate("(()=>{ const n=document.getElementById('pbNota').getBoundingClientRect(), s=document.getElementById('pbStart').getBoundingClientRect(); return {nota:n.bottom, start:s.bottom, H:innerHeight}; })()")
+                if g["start"] > g["H"] or g["nota"] > g["H"] + 4: mal.append("%s %s: el botón o la nota grande quedan fuera de la primera pantalla %s" % (v, idioma or "es", g))
+                # registro lleno: 14 notas (se quedan 12), sostenidos y un sonido ignorado con Hz
+                pg.evaluate("""()=>{ const M=Gioval.entrada.proveedores.microfono; M.vivo.umbral=.008;
+                  const ms=[61,63,66,68,70,73,75,78,61,63,66,68,70,73]; ms.forEach((m,i)=>Gioval.entrada.emitir({tipo:'nota',midi:m,midiFloat:m+.37,cents:-37,hz:440*Math.pow(2,(m-69)/12),afinacion:-12,fuerza:.5}));
+                  Gioval.probador.estado.ign.push({ts:Date.now(),motivo:'fuera_rango',hz:65.4,v:.12}); Gioval.probador.estado.ign.push({ts:Date.now(),motivo:'suena_anterior',hz:null,v:.05}); }""")
+                pg.evaluate("document.getElementById('pbError').textContent='No tengo permiso para usar el micrófono. Permitilo en la configuración del navegador (o de la app) y tocá de nuevo.'; document.getElementById('pbError').classList.remove('oculto'); document.getElementById('pbMotivo').textContent='Ignoré un sonido porque todavía sonaba la nota anterior. Esperá a que se apague o tocá un poco más fuerte.'; document.getElementById('pbMotivo').classList.remove('oculto'); document.getElementById('pbAfinMsg').textContent='¡Listo! Tu piano suena 40 cents más grave. Quedó guardado en este aparato.'; document.getElementById('pbAfinMsg').classList.remove('oculto')")
+                igual(pg.evaluate("Gioval.probador.estado.det.length"), 12, "tope de 12")
+                pg.wait_for_timeout(150); rot = "%s %s" % (v, idioma or "es")
+                for m in pg.evaluate(JS_PB_CAJA): mal.append("%s: %s" % (rot, m))
+                CAPTURAS.append(foto(pg, "%s_80_probador_%s" % (v, idioma or "es")))
+                pg.evaluate("document.getElementById('pbCopiaTxt').value=Gioval.probador.informe(); document.getElementById('pbCopiaBox').classList.add('show')")
+                pg.wait_for_timeout(100)
+                for m in pg.evaluate(JS_PB_CAJA): mal.append("%s cartel: %s" % (rot, m))
+                if idioma is None: CAPTURAS.append(foto(pg, "%s_81_probador_cartel" % v))
+                verificar(not err, str(err)); ctx.close()
+            finally: b.cerrar()
+    verificar(not mal, "probador: " + "; ".join(mal[:8]))
+    return "3 tamaños × (es-AR, en), con cartel de copia manual"
+
+@prueba("probador del micrófono: textos solo por i18n (HTML = tabla es-AR), en inglés sin español (también el informe), archivos en la precarga del sw.js y dentro del envoltorio Android el 'atrás' cierra el cartel y vuelve")
+def t_probador_textos(C):
+    # precarga
+    F = lista_sw(); html = (APP / "probador.html").read_text(encoding="utf-8")
+    verificar("probador.html" in F, "probador.html no está en la precarga del sw.js")
+    for s_ in re.findall(r'<script src="([^"]+)"', html) + re.findall(r'<link rel="stylesheet" href="([^"]+)"', html): verificar(s_ in F, "no está en la precarga del sw.js: " + s_)
+    ctx = C.banco.contexto("360x700"); pg = abrir(ctx, C.url + "/probador.html", errores=C.err)
+    r = pg.evaluate("""(()=>{ const bad=[]; const es=Gioval.i18n.tablas['es-AR'].textos, en=Gioval.i18n.tablas['en'].textos;
+      document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; if(!(k in es)) bad.push('falta en es-AR: '+k); else if(!(k in en)) bad.push('falta en en: '+k); else if(Gioval.i18n.formatear(es[k],{})!==el.textContent) bad.push(k+': HTML=['+el.textContent+'] tabla=['+es[k]+']'); });
+      return bad; })()""")
+    verificar(not r, "HTML ≠ tabla: %s" % r[:5]); ctx.close()
+    # inglés: ninguna palabra en español en pantalla, ni en el informe, ni en el cartel
+    b, ctx, pg, err = pb_abrir(C, None, idioma="en")
+    try:
+        pg.evaluate("""()=>{ [60,64].forEach(m=>Gioval.entrada.emitir({tipo:'nota',midi:m,midiFloat:m+.1,cents:10,hz:440*Math.pow(2,(m-69)/12),afinacion:0,fuerza:.5})); Gioval.probador.estado.ign.push({ts:Date.now(),motivo:'bajo',hz:null,v:.004}); Gioval.probador.estado.ign.push({ts:Date.now(),motivo:'fuera_rango',hz:70,v:.1}); }""")
+        pg.click("#pbCopiar"); pg.wait_for_function("window.__copiado!==null"); rep = pg.evaluate("window.__copiado")
+        pantalla = pg.evaluate("document.body.innerText").split("\n") + [l for l in rep.split("\n") if not l.startswith("Device:")]
+        mal = sin_espanol(pantalla); verificar(not mal, "español en inglés: %s" % mal[:5])
+        verificar("C 4 (MIDI 60)" in rep and "E 4 (MIDI 64)" in rep and "ignored: bajo" in rep, "informe en inglés:\n" + rep)
+        igual(pg.evaluate("document.getElementById('pbStart').textContent"), "Tap to start"); igual(pg.evaluate("[document.documentElement.lang, Gioval.i18n.faltantes.size]"), ["en", 0], "idioma/faltantes")
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    # envoltorio Android (plugin App de Capacitor): "atrás" cierra el cartel de copia manual y después vuelve a ¿Quién juega?
+    b = Banco(C.pw); err = []
+    try:
+        ctx = b.contexto("360x700"); pg = abrir(ctx, C.url + "/probador.html", errores=err, extra_init=JS_PLUGIN_NATIVO)
+        verificar(pg.evaluate("typeof window.__back") == "function", "no se registró el backButton")
+        pg.evaluate("document.getElementById('pbCopiaBox').classList.add('show')"); pg.evaluate("window.__back({canGoBack:false})"); pg.wait_for_timeout(150)
+        igual(pg.evaluate("document.getElementById('pbCopiaBox').classList.contains('show')"), False, "el atrás tiene que cerrar el cartel")
+        igual(pg.evaluate("window.__nat.filter(x=>x[0]==='minimizar').length"), 0, "no debe minimizar la app")
+        pg.evaluate("window.__back({canGoBack:false})"); pg.wait_for_url("**/index.html", timeout=5000)
+        verificar(not err, str(err)); ctx.close()
+    finally: b.cerrar()
+    return "textos, precarga, inglés e informe, envoltorio"
 
 # ================================================================== runner
 class Ctx: pass
