@@ -5,7 +5,7 @@ importScripts("js/version.js");
 const P=self.GIOVAL_ESPACIO?"gioval@"+self.GIOVAL_ESPACIO+"-":"gioval-";
 const C=P+self.GIOVAL_VERSION;
 const CA=P+"audio-";   /* audio de voz por idioma: una caché por idioma, fuera de la precarga (se guarda solo el del idioma elegido) */
-const F=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable.png","css/app.css","css/letras.css",
+const F=["./","index.html","probador.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable.png","css/app.css","css/letras.css","css/probador.css",
   "js/version.js",
   "js/core/util.js",
   "js/i18n/i18n.js",
@@ -32,6 +32,7 @@ const F=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png"
   "js/core/dominio.js",
   "js/core/ui.js",
   "js/core/adultos.js",
+  "js/core/probador.js",
   "js/datos/proximas.js",
   "js/datos/tareas.js",
   "js/datos/letras.js",

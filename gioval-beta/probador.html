@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Probador del micrófono</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/probador.css">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#7c4dff">
+</head>
+<body>
+<main class="screen active" id="probador">
+  <div class="bar">
+    <button class="btn alt" id="pbVolver" type="button"><span class="arr">⬅</span><span class="lbl" data-i18n="app.volver"> Volver</span></button>
+    <h1 data-i18n="probador.titulo">🎤 Probador del micrófono</h1>
+  </div>
+  <p class="pbIntro" data-i18n="probador.intro">Tocá el botón y después tocá una tecla del piano. Esta pantalla solo escucha y muestra lo que oye: no manda nada a ningún lado y no toca el progreso de los chicos.</p>
+  <div class="pbGrid">
+    <section class="pbCol">
+      <button class="btn pbStart" id="pbStart" type="button" data-i18n="probador.empezar">Tocar para empezar</button>
+      <div class="pbError oculto" id="pbError" role="alert"></div>
+      <div class="pbLectura">
+        <div class="pbNota" id="pbNota">–</div>
+        <div class="pbHz" id="pbHz"></div>
+        <div class="pbDesvio" id="pbDesvio"></div>
+        <div class="pbUltima" id="pbUltima" data-i18n="probador.ultima">Última nota detectada (la que recibiría el juego)</div>
+        <div class="pbVivo" id="pbVivo"></div>
+        <div class="pbEstado" id="pbEstado"></div>
+        <div class="meter"><i id="pbNivel"></i><u id="pbUmbral"></u></div>
+        <div class="pbNivelTxt" id="pbNivelTxt"></div>
+        <div class="pbMotivo oculto" id="pbMotivo"></div>
+      </div>
+    </section>
+    <section class="pbCol">
+      <div class="pbCaja">
+        <label class="pbSens"><b data-i18n="musica.panel.sensibilidad">Sensibilidad</b> <span class="pbVal" id="pbSensVal"></span>
+          <input type="range" id="pbSens" min="1" max="30" value="8"></label>
+        <div class="pbExtremos"><span data-i18n="probador.sens_izq">← oye lo más suave</span><span data-i18n="probador.sens_der">oye solo lo fuerte →</span></div>
+      </div>
+      <div class="pbCaja">
+        <b data-i18n="musica.afin.titulo">Afinación del piano</b>
+        <div id="pbAfinInfo"></div>
+        <div class="pbFila"><button class="btn" id="pbAfinLa" type="button" data-i18n="musica.afin.btn_la">🎵 Tocá un La</button><button class="btn alt" id="pbAfinCero" type="button" data-i18n="musica.afin.btn_reset">↺ Volver a cero</button></div>
+        <div class="pbMsg oculto" id="pbAfinMsg"></div>
+        <label class="pbCheck"><input type="checkbox" id="pbAfinAuto" checked><span data-i18n="musica.afin.auto">Ajustar sola mientras se toca</span></label>
+        <div class="pbChico" data-i18n="probador.afin_nota">La afinación queda guardada en este aparato (la usa la app cuando tocan los chicos).</div>
+      </div>
+      <div class="pbCaja">
+        <b data-i18n="probador.log.titulo">Últimas detecciones</b>
+        <ol class="pbLog" id="pbLog"></ol>
+      </div>
+      <div class="pbFila pbAcc">
+        <button class="btn pbCopiar" id="pbCopiar" type="button" data-i18n="probador.copiar">📋 Copiar resultado</button>
+        <button class="btn alt oculto" id="pbCompartir" type="button" data-i18n="probador.compartir">📤 Compartir</button>
+        <button class="btn alt" id="pbLimpiar" type="button" data-i18n="probador.limpiar">🗑 Borrar lista</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="big" id="pbCopiaBox">
+  <div class="pbCartel">
+    <b data-i18n="probador.manual_titulo">Copiá este texto a mano</b>
+    <div data-i18n="probador.manual_ayuda">No pude copiar solo. Tocá el texto, elegí «Seleccionar todo», copialo y pegalo en el chat.</div>
+    <textarea id="pbCopiaTxt" readonly></textarea>
+  </div>
+  <div class="pbFila"><button class="btn" id="pbCopiaSel" type="button" data-i18n="probador.seleccionar">Seleccionar todo</button><button class="btn alt" id="pbCopiaCerrar" type="button" data-i18n="probador.cerrar">Cerrar</button></div>
+</div>
+<div class="pbAviso" id="pbAviso" role="status" aria-live="polite"></div>
+
+<script src="js/version.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/i18n/i18n.js"></script>
+<script src="js/i18n/es-AR.js"></script>
+<script src="js/i18n/es-419.js"></script>
+<script src="js/i18n/es-ES.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/envoltorio.js"></script>
+<script src="js/core/entrada/entrada.js"></script>
+<script src="js/core/entrada/microfono.js"></script>
+<script src="js/core/probador.js"></script>
+</body>
+</html>

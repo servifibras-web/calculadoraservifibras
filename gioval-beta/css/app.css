@@ -400,3 +400,7 @@ html[dir=rtl] .bubble:before{transform:none}
 /* botones de las pantallas y carteles que NO están en la comparación visual de teléfonos (Mis canciones, Logros, Misiones, Ayudantes, Ritmo,
    carteles de adultos y de fin de sesión): 48 px de alto mínimo también en teléfonos (en horizontal bajaban a 28-42 px) */
 #home .btn,#logros .btn,#misAlbum .btn,#misJuego .btn,#misLista .btn,#ayudantes .btn,#rit .btn,.big .btn,.letCard .btn,.ncard .btn,#app .mis-acc .btn{min-height:48px;min-width:48px}
+/* enlace a la página aparte "Probar el micrófono" (probador.html), en la pantalla ¿Quién juega? */
+.probLink{flex:none;text-align:center;margin:2px 0 4px}
+.probLink a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;max-width:100%;padding:6px 18px;border-radius:24px;background:rgba(255,255,255,.75);color:#6a3df0;font-size:16px;font-weight:800;text-decoration:none;text-align:center}
+.probLink a:active{background:#fff}

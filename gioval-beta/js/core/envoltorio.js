@@ -17,7 +17,7 @@
   if (!(App && App.addListener)) return;
   const clic = el => { if (el) el.click(); return !!el; };
   /* botones que cierran cada cartel (si el cartel no tiene salida, el "atrás" no hace nada para no dejarlo a medias) */
-  const SALIDAS = { gateBox: "gateNo", reportBox: "repClose", restoreBox: "restoreNo", vozBox: "vozCerrar", capBox: "capOk", finish: "btnFinHome" };
+  const SALIDAS = { gateBox: "gateNo", reportBox: "repClose", restoreBox: "restoreNo", vozBox: "vozCerrar", capBox: "capOk", finish: "btnFinHome", pbCopiaBox: "pbCopiaCerrar" };
   function atras() {
     const carteles = [...document.querySelectorAll(".big.show")];
     if (carteles.length) { const c = carteles[carteles.length - 1]; return clic(document.getElementById(SALIDAS[c.id])), "cartel"; }
