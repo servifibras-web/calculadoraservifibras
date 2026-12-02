@@ -1,0 +1,72 @@
+/* Probador del micrófono (probador.html). Página aparte: no usa app.css (que fija la pantalla y no deja desplazar). */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+input[type=range],input[type=checkbox]{accent-color:#7c4dff}
+html,body{margin:0;min-height:100%;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#2b2350}
+body{background:linear-gradient(160deg,#ffe9a8,#ffc2d4 55%,#b9d8ff) fixed;min-height:100vh;min-height:100dvh}
+#probador{max-width:1100px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.oculto{display:none!important}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(20px,4vw,30px);min-width:0}
+.btn{border:0;border-radius:20px;padding:12px 20px;min-height:52px;min-width:48px;font:inherit;font-size:clamp(17px,2.6vw,22px);font-weight:800;background:#7c4dff;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn.alt{background:#fff;color:#2b2350}
+.btn:active{transform:translateY(2px)}
+.pbIntro{margin:8px 2px 10px;font-size:clamp(15px,2.4vw,18px);line-height:1.35}
+.pbGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pbCol{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (orientation:landscape) and (min-width:600px){ .pbGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start} .pbIntro{display:none} }
+@media (min-width:900px){ .pbIntro{display:block} }
+.pbStart{width:100%;min-height:72px;font-size:clamp(22px,5vw,34px);border-radius:26px}
+.pbStart.on{background:#fff;color:#2b2350;min-height:56px;font-size:clamp(17px,3vw,22px)}
+.pbError{background:#ffd9d9;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.35}
+.pbLectura{background:#fff;border-radius:26px;padding:12px 16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);min-width:0}
+.pbNota{font-size:clamp(56px,min(20vw,22vh),190px);font-weight:900;line-height:1.05;color:#c9c3de;white-space:nowrap;overflow-wrap:normal}
+.pbNota.hay{color:#7c4dff}
+.pbNota.nuevo{animation:pbDestello .45s ease-out}
+@keyframes pbDestello{0%{color:#4cc86a;text-shadow:0 0 18px #4cc86a}100%{text-shadow:0 0 0 transparent}}
+.pbHz{font-size:clamp(24px,6vw,44px);font-weight:900;line-height:1.1;min-height:1.1em}
+.pbDesvio{font-size:clamp(18px,4.2vw,30px);font-weight:800;min-height:1.2em;margin-top:2px}
+.pbUltima{font-size:13px;font-weight:700;opacity:.6;margin-top:2px}
+.pbVivo{margin-top:8px;background:#f3f0ff;border-radius:12px;padding:6px 10px;font-size:clamp(15px,2.6vw,19px);font-weight:700;overflow-wrap:anywhere}
+.pbEstado{margin-top:8px;font-weight:800;font-size:clamp(15px,2.6vw,19px)}
+.meter{height:22px;background:#eee;border-radius:11px;overflow:hidden;position:relative;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:#4cc86a}
+.meter u{position:absolute;top:0;bottom:0;left:0;width:4px;background:#ff5a5f;text-decoration:none}
+.pbNivelTxt{font-size:15px;font-weight:700;margin-top:4px}
+.pbMotivo{background:#fff3cd;border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:700;text-align:start;line-height:1.35}
+.pbCaja{background:#fff;border-radius:20px;padding:12px 14px;font-size:clamp(15px,2.4vw,18px);line-height:1.35;min-width:0}
+.pbCaja b{font-size:1.05em}
+.pbSens{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pbSens input{flex:1 1 100%;width:100%;min-height:48px;margin:0}
+.pbVal{font-weight:900;color:#7c4dff}
+.pbExtremos{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;opacity:.7}
+.pbFila{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pbFila .btn{flex:1 1 auto}
+.pbMsg{background:#f3f0ff;border-radius:12px;padding:6px 10px;margin-top:8px;font-weight:700}
+.pbCheck{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:48px}
+.pbCheck input{width:28px;height:28px;margin:0;flex:none}
+.pbChico{font-size:13px;opacity:.7;margin-top:6px}
+.pbLog{list-style:none;margin:6px 0 0;padding:0;max-height:clamp(150px,30vh,280px);overflow-y:auto;border-top:2px solid #eee}
+.pbLog li{display:flex;gap:10px;padding:7px 2px;border-bottom:1px solid #eee;font-size:clamp(14px,2.3vw,17px);align-items:baseline}
+.pbLog .hora{opacity:.55;font-variant-numeric:tabular-nums;flex:none}
+.pbLog .fila{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.pbLog li.ign .fila{color:#a66a00}
+.pbLog li.vacio{opacity:.6}
+.pbAcc .pbCopiar{flex:1 1 100%;min-height:64px;font-size:clamp(20px,4vw,28px)}
+.big{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(43,35,80,.85);z-index:20;color:#fff;text-align:center;gap:12px;padding:14px}
+.big.show{display:flex}
+.pbCartel{background:#fff;color:#2b2350;text-align:start;padding:14px 16px;border-radius:18px;width:min(92vw,720px);max-height:78vh;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.4}
+.pbCartel textarea{width:100%;height:clamp(110px,40vh,380px);font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;border:2px solid #ddd;border-radius:12px;padding:8px;color:#2b2350;user-select:text;-webkit-user-select:text}
+.big .pbFila{justify-content:center}
+.pbAviso{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#2b2350;color:#fff;font-weight:800;font-size:clamp(16px,3vw,20px);padding:12px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30;max-width:92vw;text-align:center}
+.pbAviso.show{opacity:1;transform:translate(-50%,0)}
+[dir=rtl] .pbNota,[dir=rtl] .pbHz{direction:ltr;unicode-bidi:isolate}
+@media (max-height:480px) and (orientation:landscape){
+  #probador{padding-top:max(6px,env(safe-area-inset-top))}
+  .pbStart{min-height:56px;font-size:clamp(18px,6.5vh,24px);border-radius:20px}
+  .pbStart.on{min-height:52px}
+  .pbNota{font-size:clamp(48px,min(15vw,26vh),90px)}
+  .pbLectura{padding:6px 12px}
+  .pbHz{font-size:clamp(20px,7vh,30px)}
+  .pbDesvio{font-size:clamp(16px,5.5vh,22px)}
+  .pbIntro{display:none}
+}
