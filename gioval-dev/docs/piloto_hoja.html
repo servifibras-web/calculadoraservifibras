@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Piloto Mundo Gioval: test oral y hoja semanal</title><style>
+@page { size: A4; margin: 11mm 12mm; }
+@page ancha { size: A4 landscape; margin: 9mm 10mm; }
+* { box-sizing: border-box; }
+html { font-family: Arial, Helvetica, sans-serif; color: #000; }
+body { margin: 0; font-size: 13pt; line-height: 1.25; }
+.pagina { break-after: page; page-break-after: always; }
+.pagina:last-child { break-after: auto; page-break-after: auto; }
+.ancha { page: ancha; }
+h1 { font-size: 22pt; margin: 0 0 4mm; }
+h2 { font-size: 17pt; margin: 4mm 0 2mm; border-bottom: 2pt solid #000; padding-bottom: 1mm; }
+h3 { font-size: 14pt; margin: 3mm 0 1mm; }
+p { margin: 0 0 2.5mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 7mm; }
+li { margin-bottom: 1.2mm; }
+.chico { font-size: 11pt; }
+.nota { font-size: 11pt; font-style: italic; margin: 1mm 0 2mm; }
+.pie { font-size: 10pt; margin-top: 4mm; color: #333; }
+.datos { display: flex; gap: 6mm; margin: 2mm 0 3mm; font-size: 12pt; }
+.datos span { flex: 1; border-bottom: 1pt solid #000; padding-bottom: 1mm; }
+.leyenda { border: 1.5pt solid #000; padding: 2mm 3mm; margin: 2mm 0 3mm; font-size: 11.5pt; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1pt solid #000; padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
+th { background: #e8e8e8; font-size: 11.5pt; }
+.caja { display: inline-block; width: 6mm; height: 6mm; border: 1.6pt solid #000; vertical-align: middle; margin: 0 1mm; }
+.bloque { break-inside: avoid; margin-bottom: 1.8mm; border: 1.2pt solid #000; }
+.bloque .cab { background: #e8e8e8; padding: 0.8mm 2.5mm; font-weight: bold; font-size: 12pt; display: flex; justify-content: space-between; gap: 4mm; }
+.bloque .cab small { font-weight: normal; font-size: 10pt; }
+.bloque .dec { padding: 0.8mm 2.5mm; font-size: 10pt; border-bottom: 0.8pt solid #888; }
+.fila { display: grid; grid-template-columns: 1fr 41mm; align-items: center; padding: 0.7mm 2.5mm; border-bottom: 0.8pt solid #bbb; font-size: 12pt; }
+.fila:last-child { border-bottom: none; }
+.fila .marcas { text-align: right; white-space: nowrap; }
+.fila .marcas .caja { margin: 0 0.6mm; }
+.colhead { display: grid; grid-template-columns: 1fr 41mm; padding: 0.6mm 2.5mm; font-size: 8.5pt; background: #f4f4f4; border-bottom: 0.8pt solid #888; }
+.colhead .marcas { text-align: right; white-space: nowrap; }
+.colhead .marcas b { display: inline-block; width: 7.6mm; text-align: center; margin: 0 0.1mm; font-weight: normal; }
+.res { padding: 1.5mm 2.5mm; font-size: 11pt; }
+.nivel span { margin-right: 4mm; white-space: nowrap; }
+.regla { padding: 1.2mm 2.5mm; font-size: 10pt; border-top: 0.8pt solid #888; background: #fafafa; }
+.fam { font-size: 15pt; font-weight: bold; margin: 3mm 0 1.5mm; }
+.fam small { font-weight: normal; font-size: 11pt; }
+.mostrar { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; }
+.celda { border: 1.5pt dashed #000; padding: 3mm 4mm; text-align: center; break-inside: avoid; }
+.celda .et { font-size: 10pt; text-align: left; font-family: Arial, sans-serif; }
+.celda .g { font-weight: bold; line-height: 1.15; margin: 2mm 0; white-space: pre; font-family: Arial, Helvetica, sans-serif; }
+.g.num { font-size: 44pt; } .g.let { font-size: 40pt; letter-spacing: 1mm; } .g.pal { font-size: 44pt; } .g.fra { font-size: 28pt; white-space: normal; }
+.ancho { grid-column: 1 / -1; }
+.sem td { height: 8mm; font-size: 10.5pt; padding: 1mm 1.5mm; }
+.sem th { font-size: 11.5pt; }
+.sem td.c { text-align: center; }
+.sem .peq { font-size: 9.5pt; }
+.semaforo td { font-size: 10pt; padding: 0.7mm 2mm; } .semaforo td.c { text-align:center; }
+.semaforo .caja { width: 5mm; height: 5mm; }
+@media screen { body { max-width: 210mm; margin: 0 auto; padding: 6mm; background: #fff; } .pagina { border-bottom: 2px dashed #888; margin-bottom: 8mm; padding-bottom: 6mm; } }
+@media print { .noimp { display: none; } }
+</style></head><body>
+
+<section class="pagina">
+<h1>Piloto Mundo Gioval — test oral y hoja semanal</h1>
+<p class="chico">Kit para madres, padres y adultos. No hace falta entrenamiento. Lo que sigue está explicado con más detalle en <b>PILOTO.md</b> (mismo kit).</p>
+<h2>Qué imprimir y cuándo</h2>
+<table>
+<tr><th>Momento</th><th>Páginas</th></tr>
+<tr><td>Día 0 (antes de usar la app)</td><td>Esta página, Forma A (hojas de respuestas y resumen), Hoja para mostrar A (2 páginas)</td></tr>
+<tr><td>Cada semana (10 minutos, el mismo día)</td><td>Hoja semanal (la página horizontal)</td></tr>
+<tr><td>Al terminar el piloto</td><td>Forma B (hojas de respuestas y resumen), Hoja para mostrar B (2 páginas), Criterios</td></tr>
+</table>
+<h2>Cómo tomar el test (15 minutos)</h2>
+<ol>
+<li>Sentate al lado, en un lugar tranquilo, sin tele. Que haya agua y que no tenga hambre ni sueño.</li>
+<li>Decile: <b>“Vamos a jugar a unas preguntas. Algunas son fáciles y otras difíciles. Si no sabés, decí ‘paso’, no pasa nada.”</b></li>
+<li>Preguntá cada ítem <b>tal cual está escrito</b>. No des pistas, no digas “bien” ni “mal”: decí “gracias” o “vamos al otro”.</li>
+<li>Esperá unos 10 segundos. Si no responde, decí “paso” por él y seguí. No lo apures ni lo corrijas.</li>
+<li>Marcá enseguida, sin mostrarle la hoja. Los dedos están permitidos.</li>
+<li><b>Regla de corte:</b> si falla los dos (o 2 de 3) de un bloque, no hagas el bloque siguiente de esa lista más difícil (marcalo NP) y pasá al otro bloque.</li>
+<li>Si pasan 15 minutos o se cansa, cortá en el cambio de bloque y completá otro día (dentro de las 48 horas). Es más importante que termine contento que completar.</li>
+<li>Los dos tests (A y B) se toman igual, a la misma hora del día si se puede. Si puede tomarlo otra persona en el final, mejor.</li>
+</ol>
+<h2>Qué significa “ya lo sabe”</h2>
+<p><b>Ya lo sabe</b>: 2 de 3 en OK (o los dos, si el bloque tiene 2 ítems; en las tarjetas, el número que figura). <b>En camino</b>: al menos uno en OK o Dudó. <b>Todavía no</b>: ninguno.</p>
+<p class="nota">No practiques los ítems de las Formas A y B con él entre medio del piloto. No subas las hojas completadas a internet ni al repositorio.</p>
+</section>
+
+<section class="pagina"><h1>Test oral — Forma A <span class="chico">(ANTES (día 0))</span></h1><div class="datos"><span>Nombre: </span><span>Fecha: </span><span>Quién lo toma: </span><span>Hora: </span></div>
+<div class="leyenda"><i>Las 5 casillas de cada ítem, de izquierda a derecha, son: OK, Ded, Dud, No, NP.</i> <b>OK</b> = respondió bien, solo y en unos 10 segundos. <b>Ded</b> = bien, usando los dedos u objetos (cuenta como OK). <b>Dud</b> = bien pero tardó mucho o se corrigió solo. <b>No</b> = mal, o dijo “paso”. <b>NP</b> = no se probó (por la regla de corte).</div>
+<div class="fam">1. Contar y leer números <small>(5 min)</small></div>
+<div class="bloque"><div class="cab"><span>C1. Contar hacia adelante</span><small>app: num_c10, num_c20 (pregunta inicial &quot;cuenta de memoria&quot;)</small></div>
+<div class="dec">Contá en voz alta hasta donde puedas. Empezá en 1.</div>
+<div class="res nivel"><span><span class="caja"></span> menos de 10</span><span><span class="caja"></span> hasta 10</span><span><span class="caja"></span> hasta 20</span><span><span class="caja"></span> hasta 50</span><span><span class="caja"></span> hasta 100 o más</span></div>
+<div class="regla">Pará cuando llegue a 100, cuando se equivoque y no se corrija, o al minuto. Ya lo sabe = llega a 20 sin errores; en camino = llega a 10; todavía no = menos de 10.</div>
+</div>
+<div class="bloque"><div class="cab"><span>C2. El que viene justo después y justo antes</span><small>app: num_sig</small></div>
+<div class="dec">Preguntá cada uno tal cual está escrito.</div>
+<div class="fila"><span>1) ¿Qué número viene justo después del 7? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Qué número viene justo después del 19? (20)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) ¿Qué número viene justo antes del 30? (29)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>C3. Contar de 10 en 10 y para atrás</span><small>app: num_dec, num_ser20</small></div>
+<div class="dec">Mostrale con el ejemplo cómo empieza (&quot;10, 20…&quot;) y que siga él.</div>
+<div class="fila"><span>1) Contá de 10 en 10 hasta 100: 10, 20, 30… (llega a 100)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Contá para atrás desde 10 hasta 0 (10, 9, 8… 0)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N1. Leer números escritos hasta 20</span><small>app: num_r10, num_r20</small></div>
+<div class="dec">Mostrá cada tarjeta de la hoja para mostrar: ¿qué número es?</div>
+<div class="fila"><span>1) 9</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 16</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N2. Leer números escritos hasta 100</span><small>app: num_r100</small></div>
+<div class="dec">Idem: ¿qué número es?</div>
+<div class="fila"><span>1) 24</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 81</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">Si dice 18 por 81 o 27 por 72, anotá &quot;No&quot; y escribí al costado que invierte las cifras.</div>
+</div>
+<div class="bloque"><div class="cab"><span>N3. Leer números escritos hasta 1000</span><small>app: pregunta inicial &quot;reconoce hasta 1000&quot; (no hay habilidad propia)</small></div>
+<div class="dec">Idem: ¿qué número es?</div>
+<div class="fila"><span>1) 105</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 342</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N4. ¿Cuál es más grande?</span><small>app: num_may20, num_may100</small></div>
+<div class="dec">Mostrá las dos tarjetas juntas: ¿cuál es el más grande?</div>
+<div class="fila"><span>1) 47 y 74 (74)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 29 y 36 (36)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N5. Ordenar tres números</span><small>app: num_ord20, num_ord100</small></div>
+<div class="dec">Mostrá los tres juntos: decime cuál es el más chico, cuál sigue y cuál es el más grande.</div>
+<div class="fila"><span>1) 15, 8, 23 (8, 15, 23)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 52, 25, 61 (25, 52, 61)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N6. Decenas y unidades</span><small>app: num_dyu, num_cen</small></div>
+<div class="dec">Decena = grupo de diez. Unidad = suelto. Si no conoce las palabras, decí &quot;grupos de diez y sueltitos&quot; y anotalo al costado (no conocer la palabra no es lo mismo que no entender).</div>
+<div class="fila"><span>1) ¿Cuántas decenas y cuántas unidades tiene el 47? (4 y 7)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Qué número tiene 3 decenas y 5 unidades? (35)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">2. Cuentitas <small>(3 min 30 s)</small></div>
+<div class="nota">Los dedos y los objetos están permitidos (marcá &quot;Dedos&quot;). No lo apures. Si falla los dos de un bloque, no sigas con el bloque siguiente de más abajo (marcalo &quot;NP&quot;): sumas y restas van de más fácil a más difícil.</div>
+<div class="bloque"><div class="cab"><span>S1. Sumas hasta 10</span><small>app: num_add5, num_add10</small></div>
+<div class="dec">Contáselo como una historia, despacio, y esperá.</div>
+<div class="fila"><span>1) Tenés 4 figuritas y te regalan 3. ¿Cuántas tenés ahora? (7)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 6 caramelos y te dan 4 más. ¿Cuántos tenés? (10)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">Si falla las dos, probá &quot;Tenés 2 y te regalan 1&quot; y &quot;Tenés 3 y te regalan 2&quot; (hasta 5) y anotá si las sabe.</div>
+</div>
+<div class="bloque"><div class="cab"><span>S2. Sumas hasta 20</span><small>app: num_add20</small></div>
+<div class="fila"><span>1) Tenés 7 globos y te regalan 5 más. ¿Cuántos tenés? (12)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 8 autitos y te regalan 6. ¿Cuántos tenés? (14)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>T1. Restas hasta 10</span><small>app: num_sub5, num_sub10</small></div>
+<div class="fila"><span>1) Tenés 8 figuritas y regalás 3. ¿Cuántas te quedan? (5)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 10 galletitas y te comés 4. ¿Cuántas quedan? (6)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>T2. Restas hasta 20</span><small>app: num_sub20</small></div>
+<div class="fila"><span>1) Había 12 galletitas y se comieron 4. ¿Cuántas quedan? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 15 figuritas y regalás 6. ¿Cuántas te quedan? (9)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K1. ¿Cuánto falta para llegar a 10?</span><small>app: ninguna (bloque testigo)</small></div>
+<div class="dec">Bloque testigo: la app todavía no lo practica.</div>
+<div class="fila"><span>1) ¿Cuánto le falta al 7 para llegar a 10? (3)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Y al 4? (6)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K2. Dobles y mitades</span><small>app: num_dob, num_mit</small></div>
+<div class="dec">Doble = dos veces lo mismo. Mitad = repartir en dos partes iguales.</div>
+<div class="fila"><span>1) ¿Cuánto es el doble de 4? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Cuál es la mitad de 10? (5)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K3. Extra: grupos y repartos (extra)</span><small>app: num_grp, num_rep</small></div>
+<div class="dec">Solo si va bien y tiene ganas. No cuenta para cortar ni para el resumen.</div>
+<div class="fila"><span>1) Hay 3 bolsitas con 2 caramelos en cada una. ¿Cuántos caramelos hay en total? (6)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Repartís 8 caramelos entre 2 amigos, parejo. ¿Cuántos le toca a cada uno? (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">3. Letras y sonidos <small>(2 min 30 s)</small></div>
+<div class="bloque"><div class="cab"><span>L1. Escribir su nombre</span><small>app: let_nom (en la app se arma tocando letras, acá se escribe a mano)</small></div>
+<div class="dec">Dale lápiz y papel: Escribí tu nombre. No le muestres cómo se escribe.</div>
+<div class="fila"><span>1) Escribe su nombre sin modelo</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = todas las letras, en orden (el tamaño y la prolijidad no importan). Dudó = falta o sobra una letra, o alguna letra espejada. No = no lo escribe o necesita copiarlo.</div>
+</div>
+<div class="bloque"><div class="cab"><span>L2. Las vocales</span><small>app: let_v</small></div>
+<div class="dec">Señalá cada letra de la hoja para mostrar: ¿cuál es? (vale el nombre o el sonido).</div>
+<div class="fila"><span>O, A, U, E, I</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 5 &nbsp; (ya lo sabe = 4 o más)</div>
+</div>
+<div class="bloque"><div class="cab"><span>L3. Letras consonantes</span><small>app: let_c1, let_c2</small></div>
+<div class="dec">Idem: ¿cuál es? (vale el nombre o el sonido).</div>
+<div class="fila"><span>S, T, M, R, P, F, L, D, N, B</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 10 &nbsp; (ya lo sabe = 8 o más)</div>
+<div class="regla">Extra (no cuenta): C, G, J, V, Z, H, Y. Anotá cuántas reconoce de 7.</div>
+</div>
+<div class="bloque"><div class="cab"><span>L4. Con qué sonido empieza</span><small>app: let_s1, let_s2</small></div>
+<div class="dec">¿Con qué sonido o con qué letra empieza...? Vale el sonido (&quot;mmm&quot;), el nombre de la letra (&quot;eme&quot;) o la sílaba (&quot;mo&quot;).</div>
+<div class="fila"><span>1) mono (M)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) sol (S)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) pelota (P)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>L5. Pedacitos de las palabras (sílabas)</span><small>app: let_cs1, let_sil</small></div>
+<div class="dec">Mostrale cómo se hace con &quot;ca-sa&quot; (dos palmas) y preguntá: ¿cuántos pedacitos tiene...? (que los aplauda).</div>
+<div class="fila"><span>1) sol (1)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) pelota (3)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) mariposa (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>L6. Rimas</span><small>app: let_ri1</small></div>
+<div class="dec">Preguntá tal cual.</div>
+<div class="fila"><span>1) ¿Con cuál rima gato: pato o luna? (pato)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Con cuál rima sol: caracol o mesa? (caracol)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">4. Leer <small>(2 min 30 s)</small></div>
+<div class="nota">Las tarjetas están en letra imprenta mayúscula. Si en su escuela usan minúscula, anotalo y probá al final la misma frase en minúscula (extra, no cuenta).</div>
+<div class="bloque"><div class="cab"><span>E1. Leer sílabas</span><small>app: let_rs</small></div>
+<div class="dec">Señalá cada sílaba de la hoja para mostrar: ¿cómo dice?</div>
+<div class="fila"><span>MA, PI, SO, LU, TE, DA</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 6 &nbsp; (ya lo sabe = 5 o más)</div>
+</div>
+<div class="bloque"><div class="cab"><span>E2. Leer palabras cortas</span><small>app: let_rp1</small></div>
+<div class="dec">¿Qué dice acá? (puede leerla despacio, silabeando, si llega solo).</div>
+<div class="fila"><span>1) MESA</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) PATO</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) LUNA</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>E3. Leer palabras largas</span><small>app: let_rp2</small></div>
+<div class="fila"><span>1) BANANA</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ELEFANTE</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>E4. Leer frases</span><small>app: let_rf1</small></div>
+<div class="dec">Leé esta frase en voz alta.</div>
+<div class="fila"><span>1) LA LUNA ESTÁ ARRIBA.</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) MI PAPÁ TIENE UN AUTO.</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = la lee completa y bien aunque sea despacio. Dudó = necesita ayuda en una palabra. No = más de una.</div>
+</div>
+<div class="bloque"><div class="cab"><span>E5. Entender lo que leyó</span><small>app: let_comp1</small></div>
+<div class="dec">Que lea la frase solo y después preguntale. Si no puede leerla, leésela vos y anotá &quot;la leí yo&quot; (en ese caso mide escuchar, no leer).</div>
+<div class="fila"><span>1) TOMI TIENE UN GATO NEGRO. ¿Qué tiene Tomi? (un gato)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿De qué color es el gato? (negro)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">5. Música <small>(1 min 30 s)</small></div>
+<div class="nota">Sin instrumentos: alcanza con las palmas y la voz. No hace falta que cantes bien.</div>
+<div class="bloque"><div class="cab"><span>M1. Sentir el pulso</span><small>app: rit_pulso, rit_base</small></div>
+<div class="dec">Yo cuento &quot;1, 2, 3, 4, 5, 6, 7, 8&quot; parejito, como un reloj (una vez por segundo). Vos aplaudí con cada número.</div>
+<div class="fila"><span>1) Aplaude parejo con los 8 números (sin apurarse ni frenarse)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = los aplausos caen con los números. Dudó = se apura o se atrasa un poco. No = pierde el ritmo.</div>
+</div>
+<div class="bloque"><div class="cab"><span>M2. Eco de palmas</span><small>app: rit_eco3, rit_eco4, rit_silencio</small></div>
+<div class="dec">Yo hago un ritmo con palmas y vos lo repetís igual. Símbolos: palma = O, dos palmitas rápidas en un mismo tiempo = oo, silencio (quedarse quieto) = -.</div>
+<div class="fila"><span>1) O O O (tres palmas parejas)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) O O oo (dos palmas y dos palmitas rápidas)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) O - O O (palma, silencio, dos palmas)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M3. Lento y rápido</span><small>app: rit_tempo</small></div>
+<div class="dec">Aplaudí lento, como una tortuga. Ahora rápido, como un conejo.</div>
+<div class="fila"><span>1) Se nota la diferencia entre lento y rápido</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M4. Más arriba o más abajo</span><small>app: Música: e1 (oído), parcial</small></div>
+<div class="dec">Con la voz (o un teclado) hacé dos sonidos, uno grave (&quot;uuu&quot;) y uno agudo (&quot;iii&quot;), bien separados. ¿Cuál suena más arriba, más finito?</div>
+<div class="fila"><span>1) Primero grave y después agudo: señala el segundo</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Primero agudo y después grave: señala el primero</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M5. Cantar</span><small>app: ninguna (bloque testigo)</small></div>
+<div class="dec">Pedile que cante una canción que le guste (Estrellita sirve). Bloque testigo: la app no hace cantar.</div>
+<div class="fila"><span>1) Se anima a cantar una canción completa</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">No se evalúa la afinación. OK = canta una canción completa. Dudó = canta un pedacito. No = no quiere.</div>
+</div>
+<div style="break-before:page"></div>
+<h2>Resumen de la Forma A</h2>
+<p class="chico"><b>Ya lo sabe</b> = 2 de 3 en OK (o 2 de 2; o los aciertos que piden las tarjetas). <b>En camino</b> = al menos 1 en OK o Dudó. <b>Todavía no</b> = ninguno. Bloques con 2 ítems: los dos OK = ya lo sabe. Bloques no probados (NP) cuentan como “todavía no”.</p>
+<table class="semaforo"><tr><th>Cód.</th><th>Bloque</th><th>Ya lo sabe</th><th>En camino</th><th>Todavía no</th><th>NP</th></tr><tr><td>C1</td><td>Contar hacia adelante</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>C2</td><td>El que viene justo después y justo antes</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>C3</td><td>Contar de 10 en 10 y para atrás</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N1</td><td>Leer números escritos hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N2</td><td>Leer números escritos hasta 100</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N3</td><td>Leer números escritos hasta 1000</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N4</td><td>¿Cuál es más grande?</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N5</td><td>Ordenar tres números</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N6</td><td>Decenas y unidades</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>S1</td><td>Sumas hasta 10</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>S2</td><td>Sumas hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>T1</td><td>Restas hasta 10</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>T2</td><td>Restas hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>K1</td><td>¿Cuánto falta para llegar a 10?</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>K2</td><td>Dobles y mitades</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L1</td><td>Escribir su nombre</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L2</td><td>Las vocales</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L3</td><td>Letras consonantes</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L4</td><td>Con qué sonido empieza</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L5</td><td>Pedacitos de las palabras (sílabas)</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L6</td><td>Rimas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E1</td><td>Leer sílabas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E2</td><td>Leer palabras cortas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E3</td><td>Leer palabras largas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E4</td><td>Leer frases</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E5</td><td>Entender lo que leyó</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M1</td><td>Sentir el pulso</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M2</td><td>Eco de palmas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M3</td><td>Lento y rápido</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M4</td><td>Más arriba o más abajo</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M5</td><td>Cantar</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr></table>
+<p class="chico" style="margin-top:3mm">Bloques &quot;ya lo sabe&quot;: ______ de 31 &nbsp;&nbsp; Lo que más le gustó: ____________________________________ &nbsp; Lo que le costó: ____________________________________</p>
+<p class="chico">Cuántos minutos duró el test: ______ &nbsp; ¿Se cortó antes de terminar? &nbsp; Sí <span class="caja"></span> No <span class="caja"></span> &nbsp; Cómo se lo vio (ganas, cansancio, nervios): ___________________________________</p></section>
+<section class="pagina"><h1>Hoja para mostrar — Forma A (números y letras)</h1><p class="chico">Para Valentino. Tapá con una hoja lo que no estás preguntando y mostrá de a una celda. El texto chico de cada celda (N1, L2…) es para vos.</p><div class="mostrar"><div class="celda"><div class="et">N1</div><div class="g num">9</div><div class="g num">16</div></div><div class="celda"><div class="et">N2</div><div class="g num">24</div><div class="g num">81</div></div><div class="celda"><div class="et">N3</div><div class="g num">105</div><div class="g num">342</div></div><div class="celda"><div class="et">N4</div><div class="g num">47   74</div><div class="g num">29   36</div></div><div class="celda"><div class="et">N5</div><div class="g num">15   8   23</div><div class="g num">52   25   61</div></div><div class="celda ancho"><div class="et">L2</div><div class="g let">O   A   U   E   I</div></div><div class="celda ancho"><div class="et">L3</div><div class="g let">S  T  M  R  P</div><div class="g let">F  L  D  N  B</div></div><div class="celda ancho"><div class="et">L3 extra</div><div class="g let">C  G  J  V  Z  H  Y</div></div></div></section><section class="pagina"><h1>Hoja para mostrar — Forma A (leer)</h1><p class="chico">Letra imprenta mayúscula. Tapá lo que no estás preguntando.</p><div class="mostrar"><div class="celda"><div class="et">E1</div><div class="g num">MA   PI   SO</div><div class="g num">LU   TE   DA</div></div><div class="celda"><div class="et">E2</div><div class="g pal">MESA</div><div class="g pal">PATO</div><div class="g pal">LUNA</div></div><div class="celda"><div class="et">E3</div><div class="g pal">BANANA</div><div class="g pal">ELEFANTE</div></div><div class="celda ancho"><div class="et">E4</div><div class="g fra">LA LUNA ESTÁ ARRIBA.</div><div class="g fra">MI PAPÁ TIENE UN AUTO.</div></div><div class="celda ancho"><div class="et">E5</div><div class="g fra">TOMI TIENE UN GATO NEGRO.</div></div></div></section>
+<section class="pagina ancha"><h1>Hoja semanal del piloto <span class="chico">(una columna por semana; completala siempre el mismo día)</span></h1><table class="sem"><tr><th style="width:80mm">Qué anotar</th><th>Semana 1</th><th>Semana 2</th><th>Semana 3</th><th>Semana 4</th></tr><tr><td>Fechas de la semana (de ... a ...)</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Días que jugó (marcá)</td><td class="c">L M M J V S D</td><td class="c">L M M J V S D</td><td class="c">L M M J V S D</td><td class="c">L M M J V S D</td></tr><tr><td>Minutos usados esta semana (del Informe: “Minutos en la app” de hoy menos los de la semana pasada)</td><td class="c">__</td><td class="c">__</td><td class="c">__</td><td class="c">__</td></tr><tr><td>Sesiones que terminaron solas, sin llegar al tope de 15 min / días que jugó</td><td class="c">__ de __</td><td class="c">__ de __</td><td class="c">__ de __</td><td class="c">__ de __</td></tr><tr><td>Habilidades nuevas “dominadas” (del Informe)</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Chequeo semanal sin ayuda (Informe): Números ok/n</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td></tr><tr><td>Chequeo semanal: Letras ok/n</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td></tr><tr><td>Chequeo semanal: Ritmo / Música ok/n</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td><td class="c">__ / __</td></tr><tr><td>Retención (Informe), habilidades con n de 5 o más: %</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Días que pidió jugar por su cuenta (sin que se lo propongas)</td><td class="c">__</td><td class="c">__</td><td class="c">__</td><td class="c">__</td></tr><tr><td>Qué pidió jugar o hacer solo (isla, quién empezó, cuánto duró)</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Episodios de frustración (cantidad) y cuáles señales</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Lo que contó, leyó o hizo con números fuera de la app</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td>Semáforo de la semana: Retención / Voluntario / Frustración / Tiempo (V, A o R)</td><td class="c">__ / __ / __ / __</td><td class="c">__ / __ / __ / __</td><td class="c">__ / __ / __ / __</td><td class="c">__ / __ / __ / __</td></tr></table><p class="chico" style="margin-top:2mm"><b>Señales de frustración</b> (marcá las que viste y cuántas veces): dice “no puedo” o “que aburrido” / llora o se enoja / toca al azar sin mirar / tira o golpea el aparato / abandona o se levanta / pide que se lo hagas / se niega a empezar al día siguiente.<br><b>Cómo sacar el Informe:</b> engranaje arriba → resolver la multiplicación → <i>Informe</i> → <i>Copiar</i> → pegalo en un mensaje a vos mismo con la fecha. Elegí el perfil del chico antes.</p></section>
+<section class="pagina"><h1>Test oral — Forma B <span class="chico">(DESPUÉS (al final del piloto))</span></h1><div class="datos"><span>Nombre: </span><span>Fecha: </span><span>Quién lo toma: </span><span>Hora: </span></div>
+<div class="leyenda"><i>Las 5 casillas de cada ítem, de izquierda a derecha, son: OK, Ded, Dud, No, NP.</i> <b>OK</b> = respondió bien, solo y en unos 10 segundos. <b>Ded</b> = bien, usando los dedos u objetos (cuenta como OK). <b>Dud</b> = bien pero tardó mucho o se corrigió solo. <b>No</b> = mal, o dijo “paso”. <b>NP</b> = no se probó (por la regla de corte).</div>
+<div class="fam">1. Contar y leer números <small>(5 min)</small></div>
+<div class="bloque"><div class="cab"><span>C1. Contar hacia adelante</span><small>app: num_c10, num_c20 (pregunta inicial &quot;cuenta de memoria&quot;)</small></div>
+<div class="dec">Contá en voz alta hasta donde puedas. Empezá en 1.</div>
+<div class="res nivel"><span><span class="caja"></span> menos de 10</span><span><span class="caja"></span> hasta 10</span><span><span class="caja"></span> hasta 20</span><span><span class="caja"></span> hasta 50</span><span><span class="caja"></span> hasta 100 o más</span></div>
+<div class="regla">Pará cuando llegue a 100, cuando se equivoque y no se corrija, o al minuto. Ya lo sabe = llega a 20 sin errores; en camino = llega a 10; todavía no = menos de 10.</div>
+</div>
+<div class="bloque"><div class="cab"><span>C2. El que viene justo después y justo antes</span><small>app: num_sig</small></div>
+<div class="dec">Preguntá cada uno tal cual está escrito.</div>
+<div class="fila"><span>1) ¿Qué número viene justo después del 6? (7)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Qué número viene justo después del 29? (30)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) ¿Qué número viene justo antes del 20? (19)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>C3. Contar de 10 en 10 y para atrás</span><small>app: num_dec, num_ser20</small></div>
+<div class="dec">Mostrale con el ejemplo cómo empieza (&quot;10, 20…&quot;) y que siga él.</div>
+<div class="fila"><span>1) Contá de 10 en 10 hasta 100: 10, 20, 30… (llega a 100)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Contá para atrás desde 12 hasta 0 (12, 11, 10… 0)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N1. Leer números escritos hasta 20</span><small>app: num_r10, num_r20</small></div>
+<div class="dec">Mostrá cada tarjeta de la hoja para mostrar: ¿qué número es?</div>
+<div class="fila"><span>1) 7</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 18</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N2. Leer números escritos hasta 100</span><small>app: num_r100</small></div>
+<div class="dec">Idem: ¿qué número es?</div>
+<div class="fila"><span>1) 35</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 72</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">Si dice 18 por 81 o 27 por 72, anotá &quot;No&quot; y escribí al costado que invierte las cifras.</div>
+</div>
+<div class="bloque"><div class="cab"><span>N3. Leer números escritos hasta 1000</span><small>app: pregunta inicial &quot;reconoce hasta 1000&quot; (no hay habilidad propia)</small></div>
+<div class="dec">Idem: ¿qué número es?</div>
+<div class="fila"><span>1) 208</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 415</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N4. ¿Cuál es más grande?</span><small>app: num_may20, num_may100</small></div>
+<div class="dec">Mostrá las dos tarjetas juntas: ¿cuál es el más grande?</div>
+<div class="fila"><span>1) 53 y 35 (53)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 28 y 41 (41)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N5. Ordenar tres números</span><small>app: num_ord20, num_ord100</small></div>
+<div class="dec">Mostrá los tres juntos: decime cuál es el más chico, cuál sigue y cuál es el más grande.</div>
+<div class="fila"><span>1) 14, 7, 21 (7, 14, 21)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) 43, 34, 58 (34, 43, 58)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>N6. Decenas y unidades</span><small>app: num_dyu, num_cen</small></div>
+<div class="dec">Decena = grupo de diez. Unidad = suelto. Si no conoce las palabras, decí &quot;grupos de diez y sueltitos&quot; y anotalo al costado (no conocer la palabra no es lo mismo que no entender).</div>
+<div class="fila"><span>1) ¿Cuántas decenas y cuántas unidades tiene el 38? (3 y 8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Qué número tiene 2 decenas y 6 unidades? (26)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">2. Cuentitas <small>(3 min 30 s)</small></div>
+<div class="nota">Los dedos y los objetos están permitidos (marcá &quot;Dedos&quot;). No lo apures. Si falla los dos de un bloque, no sigas con el bloque siguiente de más abajo (marcalo &quot;NP&quot;): sumas y restas van de más fácil a más difícil.</div>
+<div class="bloque"><div class="cab"><span>S1. Sumas hasta 10</span><small>app: num_add5, num_add10</small></div>
+<div class="dec">Contáselo como una historia, despacio, y esperá.</div>
+<div class="fila"><span>1) Tenés 5 figuritas y te regalan 3. ¿Cuántas tenés ahora? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 6 caramelos y te dan 3 más. ¿Cuántos tenés? (9)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">Si falla las dos, probá &quot;Tenés 2 y te regalan 1&quot; y &quot;Tenés 3 y te regalan 2&quot; (hasta 5) y anotá si las sabe.</div>
+</div>
+<div class="bloque"><div class="cab"><span>S2. Sumas hasta 20</span><small>app: num_add20</small></div>
+<div class="fila"><span>1) Tenés 6 globos y te regalan 7 más. ¿Cuántos tenés? (13)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 9 autitos y te regalan 5. ¿Cuántos tenés? (14)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>T1. Restas hasta 10</span><small>app: num_sub5, num_sub10</small></div>
+<div class="fila"><span>1) Tenés 9 figuritas y regalás 3. ¿Cuántas te quedan? (6)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 10 galletitas y te comés 6. ¿Cuántas quedan? (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>T2. Restas hasta 20</span><small>app: num_sub20</small></div>
+<div class="fila"><span>1) Había 13 galletitas y se comieron 5. ¿Cuántas quedan? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Tenés 16 figuritas y regalás 7. ¿Cuántas te quedan? (9)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K1. ¿Cuánto falta para llegar a 10?</span><small>app: ninguna (bloque testigo)</small></div>
+<div class="dec">Bloque testigo: la app todavía no lo practica.</div>
+<div class="fila"><span>1) ¿Cuánto le falta al 6 para llegar a 10? (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Y al 3? (7)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K2. Dobles y mitades</span><small>app: num_dob, num_mit</small></div>
+<div class="dec">Doble = dos veces lo mismo. Mitad = repartir en dos partes iguales.</div>
+<div class="fila"><span>1) ¿Cuánto es el doble de 3? (6)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Cuál es la mitad de 8? (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>K3. Extra: grupos y repartos (extra)</span><small>app: num_grp, num_rep</small></div>
+<div class="dec">Solo si va bien y tiene ganas. No cuenta para cortar ni para el resumen.</div>
+<div class="fila"><span>1) Hay 4 platos con 2 tortitas en cada uno. ¿Cuántas tortitas hay en total? (8)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Repartís 10 figuritas entre 2 amigos, parejo. ¿Cuántas le toca a cada uno? (5)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">3. Letras y sonidos <small>(2 min 30 s)</small></div>
+<div class="bloque"><div class="cab"><span>L1. Escribir su nombre</span><small>app: let_nom (en la app se arma tocando letras, acá se escribe a mano)</small></div>
+<div class="dec">Dale lápiz y papel: Escribí tu nombre. No le muestres cómo se escribe.</div>
+<div class="fila"><span>1) Escribe su nombre sin modelo</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = todas las letras, en orden (el tamaño y la prolijidad no importan). Dudó = falta o sobra una letra, o alguna letra espejada. No = no lo escribe o necesita copiarlo.</div>
+</div>
+<div class="bloque"><div class="cab"><span>L2. Las vocales</span><small>app: let_v</small></div>
+<div class="dec">Señalá cada letra de la hoja para mostrar: ¿cuál es? (vale el nombre o el sonido).</div>
+<div class="fila"><span>I, E, A, U, O</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 5 &nbsp; (ya lo sabe = 4 o más)</div>
+</div>
+<div class="bloque"><div class="cab"><span>L3. Letras consonantes</span><small>app: let_c1, let_c2</small></div>
+<div class="dec">Idem: ¿cuál es? (vale el nombre o el sonido).</div>
+<div class="fila"><span>P, N, L, B, S, D, R, T, F, M</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 10 &nbsp; (ya lo sabe = 8 o más)</div>
+<div class="regla">Extra (no cuenta): C, G, J, V, Z, H, Y. Anotá cuántas reconoce de 7.</div>
+</div>
+<div class="bloque"><div class="cab"><span>L4. Con qué sonido empieza</span><small>app: let_s1, let_s2</small></div>
+<div class="dec">¿Con qué sonido o con qué letra empieza...? Vale el sonido (&quot;mmm&quot;), el nombre de la letra (&quot;eme&quot;) o la sílaba (&quot;mo&quot;).</div>
+<div class="fila"><span>1) mesa (M)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) luna (L)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) pato (P)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>L5. Pedacitos de las palabras (sílabas)</span><small>app: let_cs1, let_sil</small></div>
+<div class="dec">Mostrale cómo se hace con &quot;ca-sa&quot; (dos palmas) y preguntá: ¿cuántos pedacitos tiene...? (que los aplauda).</div>
+<div class="fila"><span>1) pan (1)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) tomate (3)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) elefante (4)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>L6. Rimas</span><small>app: let_ri1</small></div>
+<div class="dec">Preguntá tal cual.</div>
+<div class="fila"><span>1) ¿Con cuál rima casa: masa o luna? (masa)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿Con cuál rima limón: camión o mesa? (camión)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">4. Leer <small>(2 min 30 s)</small></div>
+<div class="nota">Las tarjetas están en letra imprenta mayúscula. Si en su escuela usan minúscula, anotalo y probá al final la misma frase en minúscula (extra, no cuenta).</div>
+<div class="bloque"><div class="cab"><span>E1. Leer sílabas</span><small>app: let_rs</small></div>
+<div class="dec">Señalá cada sílaba de la hoja para mostrar: ¿cómo dice?</div>
+<div class="fila"><span>ME, PO, SA, LI, TU, DO</span><span class="marcas"></span></div>
+<div class="res">Aciertos: <b>____</b> de 6 &nbsp; (ya lo sabe = 5 o más)</div>
+</div>
+<div class="bloque"><div class="cab"><span>E2. Leer palabras cortas</span><small>app: let_rp1</small></div>
+<div class="dec">¿Qué dice acá? (puede leerla despacio, silabeando, si llega solo).</div>
+<div class="fila"><span>1) SAPO</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) DEDO</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) MONO</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>E3. Leer palabras largas</span><small>app: let_rp2</small></div>
+<div class="fila"><span>1) MARIPOSA</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) CAMPANA</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>E4. Leer frases</span><small>app: let_rf1</small></div>
+<div class="dec">Leé esta frase en voz alta.</div>
+<div class="fila"><span>1) LA MESA ES GRANDE.</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) MI MAMÁ TIENE UN LORO.</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = la lee completa y bien aunque sea despacio. Dudó = necesita ayuda en una palabra. No = más de una.</div>
+</div>
+<div class="bloque"><div class="cab"><span>E5. Entender lo que leyó</span><small>app: let_comp1</small></div>
+<div class="dec">Que lea la frase solo y después preguntale. Si no puede leerla, leésela vos y anotá &quot;la leí yo&quot; (en ese caso mide escuchar, no leer).</div>
+<div class="fila"><span>1) SOFI TIENE UN LORO VERDE. ¿Qué tiene Sofi? (un loro)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) ¿De qué color es el loro? (verde)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="fam">5. Música <small>(1 min 30 s)</small></div>
+<div class="nota">Sin instrumentos: alcanza con las palmas y la voz. No hace falta que cantes bien.</div>
+<div class="bloque"><div class="cab"><span>M1. Sentir el pulso</span><small>app: rit_pulso, rit_base</small></div>
+<div class="dec">Yo cuento &quot;1, 2, 3, 4, 5, 6, 7, 8&quot; parejito, como un reloj (una vez por segundo). Vos aplaudí con cada número.</div>
+<div class="fila"><span>1) Aplaude parejo con los 8 números (sin apurarse ni frenarse)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">OK = los aplausos caen con los números. Dudó = se apura o se atrasa un poco. No = pierde el ritmo.</div>
+</div>
+<div class="bloque"><div class="cab"><span>M2. Eco de palmas</span><small>app: rit_eco3, rit_eco4, rit_silencio</small></div>
+<div class="dec">Yo hago un ritmo con palmas y vos lo repetís igual. Símbolos: palma = O, dos palmitas rápidas en un mismo tiempo = oo, silencio (quedarse quieto) = -.</div>
+<div class="fila"><span>1) O O O O (cuatro palmas parejas)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) O oo O (palma, dos rápidas, palma)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>3) O O - O (dos palmas, silencio, palma)</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M3. Lento y rápido</span><small>app: rit_tempo</small></div>
+<div class="dec">Aplaudí lento, como una tortuga. Ahora rápido, como un conejo.</div>
+<div class="fila"><span>1) Se nota la diferencia entre lento y rápido</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M4. Más arriba o más abajo</span><small>app: Música: e1 (oído), parcial</small></div>
+<div class="dec">Con la voz (o un teclado) hacé dos sonidos, uno grave (&quot;uuu&quot;) y uno agudo (&quot;iii&quot;), bien separados. ¿Cuál suena más arriba, más finito?</div>
+<div class="fila"><span>1) Primero agudo y después grave: señala el primero</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="fila"><span>2) Primero grave y después agudo: señala el segundo</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+</div>
+<div class="bloque"><div class="cab"><span>M5. Cantar</span><small>app: ninguna (bloque testigo)</small></div>
+<div class="dec">Pedile que cante una canción que le guste (Estrellita sirve). Bloque testigo: la app no hace cantar.</div>
+<div class="fila"><span>1) Se anima a cantar una canción completa</span><span class="marcas"><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span></span></div>
+<div class="regla">No se evalúa la afinación. OK = canta una canción completa. Dudó = canta un pedacito. No = no quiere.</div>
+</div>
+<div style="break-before:page"></div>
+<h2>Resumen de la Forma B</h2>
+<p class="chico"><b>Ya lo sabe</b> = 2 de 3 en OK (o 2 de 2; o los aciertos que piden las tarjetas). <b>En camino</b> = al menos 1 en OK o Dudó. <b>Todavía no</b> = ninguno. Bloques con 2 ítems: los dos OK = ya lo sabe. Bloques no probados (NP) cuentan como “todavía no”.</p>
+<table class="semaforo"><tr><th>Cód.</th><th>Bloque</th><th>Ya lo sabe</th><th>En camino</th><th>Todavía no</th><th>NP</th></tr><tr><td>C1</td><td>Contar hacia adelante</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>C2</td><td>El que viene justo después y justo antes</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>C3</td><td>Contar de 10 en 10 y para atrás</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N1</td><td>Leer números escritos hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N2</td><td>Leer números escritos hasta 100</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N3</td><td>Leer números escritos hasta 1000</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N4</td><td>¿Cuál es más grande?</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N5</td><td>Ordenar tres números</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>N6</td><td>Decenas y unidades</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>S1</td><td>Sumas hasta 10</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>S2</td><td>Sumas hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>T1</td><td>Restas hasta 10</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>T2</td><td>Restas hasta 20</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>K1</td><td>¿Cuánto falta para llegar a 10?</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>K2</td><td>Dobles y mitades</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L1</td><td>Escribir su nombre</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L2</td><td>Las vocales</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L3</td><td>Letras consonantes</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L4</td><td>Con qué sonido empieza</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L5</td><td>Pedacitos de las palabras (sílabas)</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>L6</td><td>Rimas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E1</td><td>Leer sílabas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E2</td><td>Leer palabras cortas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E3</td><td>Leer palabras largas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E4</td><td>Leer frases</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>E5</td><td>Entender lo que leyó</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M1</td><td>Sentir el pulso</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M2</td><td>Eco de palmas</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M3</td><td>Lento y rápido</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M4</td><td>Más arriba o más abajo</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr><tr><td>M5</td><td>Cantar</td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td><td class="c"><span class="caja"></span></td></tr></table>
+<p class="chico" style="margin-top:3mm">Bloques &quot;ya lo sabe&quot;: ______ de 31 &nbsp;&nbsp; Lo que más le gustó: ____________________________________ &nbsp; Lo que le costó: ____________________________________</p>
+<p class="chico">Cuántos minutos duró el test: ______ &nbsp; ¿Se cortó antes de terminar? &nbsp; Sí <span class="caja"></span> No <span class="caja"></span> &nbsp; Cómo se lo vio (ganas, cansancio, nervios): ___________________________________</p></section>
+<section class="pagina"><h1>Hoja para mostrar — Forma B (números y letras)</h1><p class="chico">Para Valentino. Tapá con una hoja lo que no estás preguntando y mostrá de a una celda. El texto chico de cada celda (N1, L2…) es para vos.</p><div class="mostrar"><div class="celda"><div class="et">N1</div><div class="g num">7</div><div class="g num">18</div></div><div class="celda"><div class="et">N2</div><div class="g num">35</div><div class="g num">72</div></div><div class="celda"><div class="et">N3</div><div class="g num">208</div><div class="g num">415</div></div><div class="celda"><div class="et">N4</div><div class="g num">53   35</div><div class="g num">28   41</div></div><div class="celda"><div class="et">N5</div><div class="g num">14   7   21</div><div class="g num">43   34   58</div></div><div class="celda ancho"><div class="et">L2</div><div class="g let">I   E   A   U   O</div></div><div class="celda ancho"><div class="et">L3</div><div class="g let">P  N  L  B  S</div><div class="g let">D  R  T  F  M</div></div><div class="celda ancho"><div class="et">L3 extra</div><div class="g let">C  G  J  V  Z  H  Y</div></div></div></section><section class="pagina"><h1>Hoja para mostrar — Forma B (leer)</h1><p class="chico">Letra imprenta mayúscula. Tapá lo que no estás preguntando.</p><div class="mostrar"><div class="celda"><div class="et">E1</div><div class="g num">ME   PO   SA</div><div class="g num">LI   TU   DO</div></div><div class="celda"><div class="et">E2</div><div class="g pal">SAPO</div><div class="g pal">DEDO</div><div class="g pal">MONO</div></div><div class="celda"><div class="et">E3</div><div class="g pal">MARIPOSA</div><div class="g pal">CAMPANA</div></div><div class="celda ancho"><div class="et">E4</div><div class="g fra">LA MESA ES GRANDE.</div><div class="g fra">MI MAMÁ TIENE UN LORO.</div></div><div class="celda ancho"><div class="et">E5</div><div class="g fra">SOFI TIENE UN LORO VERDE.</div></div></div></section>
+<section class="pagina"><h1>Criterios fijados de antemano</h1><p class="chico">Escribilos y firmá la fecha <b>antes</b> de empezar. No se cambian después de ver los resultados.</p><table class="semaforo"><tr><th>Criterio</th><th>Cómo se mide</th><th>Verde</th><th>Amarillo</th><th>Rojo</th></tr><tr><td><b>Retención</b></td><td>Suma de “ok” dividida suma de “n” de todos los chequeos semanales del Informe</td><td>80% o más</td><td>65% a 79%</td><td>menos de 65%</td></tr><tr><td><b>Voluntario</b></td><td>Días por semana que pide jugar por su cuenta (promedio de semanas)</td><td>3 días o más</td><td>1 a 2 días</td><td>0 días</td></tr><tr><td><b>Frustración</b></td><td>Episodios por semana (promedio), contando abandonos y llantos</td><td>0 a 1, sin abandonos</td><td>2 a 3, o un abandono</td><td>4 o más, o dice que no quiere más</td></tr><tr><td><b>Tiempo</b></td><td>Sesiones que terminan solas antes del tope de 15 min</td><td>80% o más</td><td>50% a 79%</td><td>menos de 50%</td></tr><tr><td><b>Uso (para validar el piloto)</b></td><td>Días jugados por semana (promedio)</td><td>4 días o más</td><td>3 días</td><td>menos de 3 días: piloto inconcluso, no cuenta como “no funciona”</td></tr></table><h2>Cómo se decide</h2><ul><li><b>FUNCIONA</b>: Uso en verde, Retención en verde, Frustración en verde, Voluntario en verde o amarillo, Tiempo sin rojo, y en el test oral al menos 2 bloques de los que la app practica pasaron a “ya lo sabe” (sin que ninguno empeore).</li><li><b>NO FUNCIONA</b> (cualquiera): Frustración en rojo dos semanas, o dijo tres veces que no quiere jugar; Retención en rojo y 1 bloque o menos de mejora en el test, con Uso suficiente; Voluntario en rojo las semanas y Frustración en amarillo o rojo.</li><li><b>AJUSTAR</b>: todo lo demás. Qué ajustar: si Retención amarilla, menos cosas nuevas y más repaso; si Frustración amarilla, sesiones de 10 minutos y bajar el punto de partida; si Voluntario amarillo o rojo, dejar elegir la isla y mezclar con Misiones; si Tiempo amarillo o rojo, menos ítems por sesión.</li><li><b>Corte de seguridad</b>: si hay malestar claro dos sesiones seguidas, o dice que no quiere jugar más, se frena el piloto. No vale la pena a costa de que se angustie.</li></ul><p class="chico" style="margin-top:4mm">Fecha de firma de los criterios: ____ / ____ / ________ &nbsp;&nbsp; Firma: ______________________</p></section>
+</body></html>
