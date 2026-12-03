@@ -1,0 +1,84 @@
+/* ---- Isla "Leemos música" (ver js/islas/solfeo.js y js/islas/solfeo_notacion.js). TODAS las clases propias empiezan con "slf". ----
+   Usa las clases del motor de toques (.actStage .actOpts .opt) que están en app.css; acá solo se ajusta lo que dibuja esta isla.
+   Los ajustes de tablet y de teléfono en horizontal van al final, con #app delante para ganarle a las reglas generales sin tocar app.css. */
+
+/* ---- el escenario (lo que se mira o se escucha) ---- */
+.slfBox{display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 0;min-height:0}
+.slfBox .slfSvg{display:block;width:min(100%,520px);height:auto;max-height:100%}
+.slfBox+.slfPlay{width:clamp(48px,10vmin,72px);height:clamp(48px,10vmin,72px);margin:2px auto 4px}
+.slfBox.fig .slfSvg{width:auto;height:min(24vh,170px);max-width:70%}
+.slfPlay{border:0;background:transparent;padding:0;margin:6px auto 0;width:clamp(64px,16vmin,96px);height:clamp(64px,16vmin,96px);min-width:48px;min-height:48px;border-radius:50%;touch-action:manipulation;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.18);flex:none}
+.slfPlay:active{transform:translateY(3px)}
+.slfPlay .slfIco{width:100%;height:100%;display:block}
+.slfBig{font-size:clamp(30px,8vmin,64px);font-weight:900;color:#7c4dff;line-height:1.1;padding:0 8px;overflow-wrap:anywhere}
+.slfCap{font-size:clamp(18px,4.4vmin,34px);font-weight:800;color:#ff9f1c;line-height:1.15;margin-top:4px;padding:0 8px;overflow-wrap:anywhere}
+
+/* ---- las respuestas ---- */
+.opt .slfEm{font-size:1.55em;line-height:1.1}
+.opt .slfNum{font-size:1.15em;line-height:1.05;color:#7c4dff}
+.opt .slfT{display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+.opt .slfNm{display:inline-block;max-width:96%;padding:.04em .3em;border-radius:.35em;background:#efeaff;line-height:1.2;overflow-wrap:anywhere}
+.opt .slfNm.col{background:var(--c,#efeaff);color:#2b2350}
+.opt .slfIcoBox{display:flex;align-items:center;justify-content:center;height:62%;max-width:60%;min-height:0}
+.opt .slfIcoBox.wide{max-width:70%}
+.opt .slfIcoBox.cif{height:min(15vh,96px)}
+.opt .slfIcoBox svg{display:block;width:auto;height:100%;max-width:100%}
+.opt.slfFila{flex-direction:row;gap:.35em;flex-wrap:nowrap}
+.opt.slfFila .cap{margin:0;font-size:clamp(16px,4.2vmin,30px)}
+.opt.slfSvgOpt{padding:6px 8px}
+.opt.slfSvgOpt svg{display:block;width:100%;height:100%;max-height:100%}
+.opt.slfSim svg{width:auto;height:70%}
+.opt.slfTexto{font-size:clamp(20px,5.4vmin,40px)}
+.opt.slfTexto .slfT{font-size:1em}
+.opt.slfTexto .cap{font-size:.55em}
+
+/* ---- capa para adultos: preguntas iniciales, juego de ubicación, resultado, informe ---- */
+.slfOv{z-index:19}
+.slfCard{background:#fff;color:#2b2350;border-radius:22px;padding:14px 18px;width:min(94vw,560px);max-height:92vh;max-height:92dvh;overflow:auto;text-align:left;font-size:17px;line-height:1.45;user-select:text;-webkit-user-select:text}
+.slfCard h2{margin:0 0 6px;font-size:clamp(19px,3vw,26px)}
+.slfCard p{margin:6px 0}
+.slfQ{margin:10px 0}
+.slfOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.slfBtn{border:0;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;background:#efeaff;color:#2b2350;font-family:inherit;min-height:48px;text-align:left}
+.slfBtn.sel{background:#7c4dff;color:#fff}
+.slfRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.slfRow.col{flex-direction:column}
+.slfAviso{font-size:14px;opacity:.75;margin:6px 0}
+.slfProp{font-weight:800;color:#5a35d6}
+.slfLista{padding-left:18px;margin:6px 0;font-size:15px}
+.slfPre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.45;margin:0;max-height:62vh;overflow:auto}
+.slfCard .btn{min-height:48px;min-width:48px}
+.slfPanelInfo{font-size:14px}
+
+/* ---- teléfono en horizontal ---- */
+@media (max-height:480px) and (orientation:landscape){
+  .slfBox .slfSvg{width:min(100%,360px)}
+  .slfBox.fig .slfSvg{height:min(40vh,130px)}
+  .slfPlay{width:clamp(48px,22vh,70px);height:clamp(48px,22vh,70px);margin-top:2px}
+  .slfBig{font-size:clamp(22px,13vh,44px)}
+  .slfCap{font-size:clamp(14px,7vh,24px)}
+  .opt.slfFila{flex-direction:column;gap:0}
+  .opt .slfIcoBox.cif{height:min(30vh,80px)}
+  .opt .slfIcoBox{height:48%;max-width:84%}
+  .opt.slfTexto{font-size:clamp(14px,7.4vh,28px)}
+  .slfCard{font-size:15px;padding:10px 14px}
+}
+
+/* ---- tablets (misma condición que el bloque de tablets de app.css) ---- */
+@media (min-width:700px) and (min-height:560px){
+  #app .slfBox .slfSvg{width:min(100%,760px)}
+  #app .slfBox+.slfPlay{width:clamp(64px,9vmin,100px);height:clamp(64px,9vmin,100px)}
+  #app .slfBox.fig .slfSvg{height:min(26vh,260px)}
+  #app .slfPlay{width:clamp(84px,12vmin,130px);height:clamp(84px,12vmin,130px)}
+  #app .slfBig{font-size:clamp(40px,8vmin,96px)}
+  #app .slfCap{font-size:clamp(24px,4.4vmin,52px)}
+  #app .opt.slfTexto{font-size:clamp(24px,5.4vmin,56px)}
+  #app .opt .slfEm{font-size:clamp(44px,8vmin,90px)}
+  #app .opt .slfNum{font-size:clamp(44px,8vmin,90px)}
+  #app .opt .slfIcoBox.cif{height:min(14vh,150px)}
+  .slfCard{width:min(92vw,680px);font-size:19px;padding:20px 26px;border-radius:28px}
+  .slfBtn{font-size:18px;padding:12px 18px;border-radius:16px}
+  .slfAviso{font-size:16px}
+  .slfLista{font-size:17px}
+  .slfPre{font-size:16px}
+}
