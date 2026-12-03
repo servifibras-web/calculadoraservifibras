@@ -136,7 +136,7 @@ def ir_mapa(pg):
 
 def abrir_isla(pg, nombre):
     ir_mapa(pg)
-    pg.click(".island:has-text('%s')" % nombre); pg.wait_for_timeout(120)
+    pg.click(".island:has-text('%s') >> nth=0" % nombre); pg.wait_for_timeout(120)   # nth=0: "Música" también aparece dentro de "Leemos música" (has-text no distingue mayúsculas)
 
 
 def tarjeta(pg, texto):
