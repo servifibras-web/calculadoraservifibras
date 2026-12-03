@@ -3061,7 +3061,7 @@ def t_ay_no_toca(C):
         res[nombre] = r; ctx.close()
     igual(res["nueva"], res["anterior"], "textos del mapa y de los menús")
     ctx, pg = ay_pagina(C); igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "letras", "misiones", "ritmo", "solfeo"], "Ayudantes no es una isla de aprendizaje (Misiones es la otra isla sin habilidades)")
-    igual(pg.evaluate("Gioval.islas.habilidades().filter(s=>!s.id.startsWith('rit_')).length"), 68, "habilidades (Música 7 + Números 31 + Letras 30; Ritmo suma las suyas)")
+    igual(pg.evaluate("Gioval.islas.habilidades().filter(s=>!s.id.startsWith('rit_')&&!s.id.startsWith('slf_')).length"), 68, "habilidades (Música 7 + Números 31 + Letras 30; Ritmo y Leemos música suman las suyas)")
     for isla in ("Música", "Números"):    # al llegar al tope en cualquier isla, el flujo anterior sigue igual: "¡Chau, zorro!" cierra y vuelve al menú
         llegar_al_tope(pg, isla); pg.click("#capOk"); pg.wait_for_timeout(120)
         igual(pg.evaluate("document.querySelector('.screen.active').id"), "menuIsla", isla)
@@ -3208,7 +3208,7 @@ def t_dd_entrada(C):
     igual(pg.evaluate("[...document.querySelectorAll('#profiles .song')].map(x=>x.innerText.replace(/\\n/g,'|'))"), ["🦊|Giovanni", "🦊|Valentino", "👫|De a dos", "➕|Nuevo jugador"], "tarjeta en ¿Quién juega?")
     pg.click("[data-modo=dedos]"); pg.wait_for_timeout(120); igual(dd_id(pg), "ddSetup")
     igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-k]')].map(x=>x.querySelector('b').innerText+':'+(x.querySelector('.dd-ord')||{innerText:''}).innerText)"), ["Giovanni:1", "Valentino:2"], "con dos jugadores libres vienen elegidos, en el orden de los perfiles")
-    igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-isla]')].map(x=>x.dataset.isla+(x.classList.contains('sel')?'*':''))"), ["numeros*", "letras"], "islas por toque")
+    igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-isla]')].map(x=>x.dataset.isla+(x.classList.contains('sel')?'*':''))"), ["numeros*", "letras", "solfeo"], "islas por toque")
     verificar(not pg.evaluate("document.getElementById('ddIr').disabled"), "A jugar habilitado con dos")
     pg.click(".dd-chip[data-k='0']"); pg.wait_for_timeout(60)   # saca a Giovanni
     verificar(pg.evaluate("document.getElementById('ddIr').disabled"), "A jugar bloqueado con uno solo"); verificar("Falta elegir" in dd_texto(pg), "avisa que falta alguien")
