@@ -5,7 +5,7 @@ importScripts("js/version.js");
 const P=self.GIOVAL_ESPACIO?"gioval@"+self.GIOVAL_ESPACIO+"-":"gioval-";
 const C=P+self.GIOVAL_VERSION;
 const CA=P+"audio-";   /* audio de voz por idioma: una caché por idioma, fuera de la precarga (se guarda solo el del idioma elegido) */
-const F=["./","index.html","probador.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable.png","css/app.css","css/letras.css","css/probador.css",
+const F=["./","index.html","probador.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable.png","css/app.css","css/letras.css","css/probador.css","css/solfeo.css",
   "js/version.js",
   "js/core/util.js",
   "js/i18n/i18n.js",
@@ -39,6 +39,7 @@ const F=["./","index.html","probador.html","manifest.json","apple-touch-icon.png
   "js/datos/numeros.js",
   "js/datos/misiones.js",
   "js/datos/ritmo.js",
+  "js/datos/solfeo.js",
   "js/islas/musica.js",
   "js/islas/numeros_ubicacion.js",
   "js/islas/numeros.js",
@@ -46,6 +47,8 @@ const F=["./","index.html","probador.html","manifest.json","apple-touch-icon.png
   "js/islas/ayudantes.js",
   "js/islas/misiones.js",
   "js/islas/ritmo.js",
+  "js/islas/solfeo_notacion.js",
+  "js/islas/solfeo.js",
   "js/islas/dedos.js"];
 /* instalar: precargar todo SIN activarse solo; la página avisa "hay una versión nueva" y al tocar Actualizar manda {tipo:"saltar"} */
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
