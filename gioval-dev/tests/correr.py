@@ -92,13 +92,13 @@ def t_perfiles(C):
     foto(pg, "360x700_01_perfiles"); CAPTURAS.append("360x700_01_perfiles.png")
     entrar(pg, "Vale"); igual(pg.evaluate("KID"), "Vale"); ctx.close()
 
-@prueba("mapa: muestra Música, Números, Letras, Misiones, Ritmo y las islas con candado")
+@prueba("mapa: muestra Música, Números, Letras, Misiones, Ritmo, Leemos música y las islas con candado")
 def t_mapa(C):
     for v in ("pixel7", "360x700", "740x330"):
         ctx = C.banco.contexto(v); pg = abrir(ctx, C.url + "/index.html", store=STORE_KID, errores=C.err); instalar_speak(pg)
         entrar(pg, "Vale")
         islas = pg.evaluate("[...document.querySelectorAll('#islands .island')].map(x=>x.innerText.replace(/\\n/g,'|')+(x.classList.contains('off')?'|off':''))")
-        igual(islas, ["🎹|Isla Música|¡A tocar el piano!", "🔢|Isla Números|¡A contar y sumar!", "🔤|Isla Letras|¡A jugar con las letras!", "🧭|Isla Misiones|¡Cosas de verdad!", "🥁|Isla Ritmo|¡A marcar el ritmo!", "🔒|Isla Animales|Pronto|off"], "mapa " + v)
+        igual(islas, ["🎹|Isla Música|¡A tocar el piano!", "🔢|Isla Números|¡A contar y sumar!", "🔤|Isla Letras|¡A jugar con las letras!", "🧭|Isla Misiones|¡Cosas de verdad!", "🥁|Isla Ritmo|¡A marcar el ritmo!", "🎼|Leemos música|¡A leer las notas!", "🔒|Isla Animales|Pronto|off"], "mapa " + v)
         foto(pg, v + "_02_mapa"); CAPTURAS.append(v + "_02_mapa.png"); ctx.close()
 
 # ---------------------------------------------------------------- tablets
@@ -582,7 +582,7 @@ def t_entradas(C):
     ctx = C.banco.contexto("360x700"); err = []; pg = abrir(ctx, C.url + "/index.html", store=STORE_KID, errores=err, semilla=71); instalar_speak(pg)
     igual(sorted(pg.evaluate("Object.keys(Gioval.entrada.proveedores)")), ["golpes", "microfono", "toque"], "proveedores")
     igual(pg.evaluate("Gioval.entrada.necesito(['toque','golpe','acorde'])"), {"disponibles": ["toque", "golpe"], "faltan": ["acorde"]}, "necesito")
-    igual(pg.evaluate("PACKS.map(p=>[p.id,p.instrumento,p.entradas])"), [["musica", "piano", ["nota", "toque"]], ["numeros", None, ["toque"]], ["letras", None, ["toque"]], ["misiones", None, []], ["ritmo", "percusion", ["golpe"]]], "declaración de las islas")
+    igual(pg.evaluate("PACKS.map(p=>[p.id,p.instrumento,p.entradas])"), [["musica", "piano", ["nota", "toque"]], ["numeros", None, ["toque"]], ["letras", None, ["toque"]], ["misiones", None, []], ["ritmo", "percusion", ["golpe"]], ["solfeo", None, ["toque"]]], "declaración de las islas")
     r = pg.evaluate("(()=>{ const got=[]; const off=Gioval.entrada.suscribir('golpe',e=>got.push(e)); Gioval.entrada.emitir({tipo:'golpe',fuerza:.5}); off(); Gioval.entrada.emitir({tipo:'golpe'}); return [got.length,got[0].tipo,typeof got[0].t]; })()")
     igual(r, [1, "golpe", "number"], "emitir/suscribir")
     for f in ("acordes", "midi"):   # archivos reservados documentados (golpes.js ya está implementado: ver pruebas de Ritmo)
@@ -894,8 +894,8 @@ def t_pixeles(C):
             def f(tag): foto(pg, "cmp_%s_%s_%s" % (v, tag, nombre))
             pg.evaluate("renderWho(); show('who'); document.querySelectorAll('.probLink').forEach(e=>e.style.display='none')"); f("who"); entrar(pg, "Vale")   # el enlace 'Probar el micrófono' es nuevo: se oculta para comparar el resto
             if nombre == "nueva": RECT[v] = pg.evaluate("(()=>{ const b=[...document.querySelectorAll('#islands .island')].find(x=>x.innerText.includes('Letras')).getBoundingClientRect(); return [b.left,b.top,b.right,b.bottom]; })()")
-            pg.evaluate("document.querySelectorAll('#islands .island').forEach(b=>{ if(b.innerText.includes('Misiones')||b.innerText.includes('Ritmo')) b.style.display='none'; })"); f("mapa")   # Misiones y Ritmo son nuevas: se oculta su tarjeta para comparar el resto del mapa
-            pg.click(".island:has-text('Música')"); pg.wait_for_timeout(150); f("menu_musica")
+            pg.evaluate("document.querySelectorAll('#islands .island').forEach(b=>{ if(b.innerText.includes('Misiones')||b.innerText.includes('Ritmo')||b.innerText.includes('Leemos')) b.style.display='none'; })"); f("mapa")   # Misiones y Ritmo son nuevas: se oculta su tarjeta para comparar el resto del mapa
+            pg.click(".island:has-text('Música') >> nth=0"); pg.wait_for_timeout(150); f("menu_musica")
             pg.click(".island:has-text('Sesión de hoy')"); pg.wait_for_timeout(500); pg.evaluate("clearTimeout(0)"); f("musica_sesion")
             jugar(pg, perfecto=True, limite=3); pg.wait_for_timeout(300); f("musica_sesion2")
             pg.evaluate("S.run++; resetFlow(); goMap()"); pg.click(".island:has-text('Números')"); pg.wait_for_timeout(150); f("menu_numeros")
@@ -924,7 +924,7 @@ def t_agregar_isla(C):
         ctx = C.banco.contexto("360x700"); err = []; pg = abrir(ctx, url2 + "/index.html", store=STORE_KID, errores=err, semilla=3); instalar_speak(pg); entrar(pg, "Vale")
         islas = pg.evaluate("[...document.querySelectorAll('#islands .island')].map(x=>x.innerText.split('\\n')[1])")
         verificar("Isla Colores" in islas, str(islas))
-        igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "colores", "letras", "misiones", "ritmo"], "islas registradas")
+        igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "colores", "letras", "misiones", "ritmo", "solfeo"], "islas registradas")
         for i in range(3):
             abrir_isla(pg, "Colores"); tarjeta(pg, "Sesión de hoy"); verificar(jugar(pg, cada_error=4 if i == 0 else 0) == "fin"); cerrar_fin(pg)
         pg.evaluate("PACK=PACKS.find(p=>p.id==='colores')"); verificar(pg.evaluate("SK('col_nom').mast"), "no dominó la primera habilidad")
@@ -1710,6 +1710,7 @@ def t_i18n_completitud(C):
     for f in list((APP / "js" / "core").rglob("*.js")) + list((APP / "js" / "islas").rglob("*.js")) + list((APP / "js" / "datos").rglob("*.js")):
         txt = f.read_text(encoding="utf-8")
         usadas |= set(re.findall(r'"((?:app|menu|motor|tap|adultos|informe|respaldo|almacen|idioma|voz|proximas|musica|numeros|letras|dominio|misiones|ritmo|probador)\.[a-z0-9_.]+)"', txt))
+        usadas |= set(re.findall(r'"(solfeo\.[a-zA-Z0-9_.\-]+)"', txt))   # Leemos música tiene claves con mayúsculas (solfeo.sil.TT) y negativas (solfeo.pos.p-2)
     for f in [APP / "index.html"] + list((APP / "js" / "islas").rglob("*.js")):
         usadas |= set(re.findall(r'data-i18n(?:-html|-title|-placeholder)?="([^"]+)"', f.read_text(encoding="utf-8")))
     dinam = [k for k in usadas if k.endswith(".") or k.endswith("_")]
@@ -1717,7 +1718,7 @@ def t_i18n_completitud(C):
     faltan = sorted(k for k in usadas if k not in es); verificar(not faltan, "claves usadas que no están en es-AR: %s" % faltan)
     # claves dinámicas: habilidades y canciones
     din = pg.evaluate("PACKS.flatMap(p=>p.skills.map(s=>s.name)).concat(SKILLS_DUMMY=0?[]:[])")
-    verificar(all(not n.startswith(("musica.", "numeros.", "letras.")) for n in din), "habilidad sin traducir: %s" % din)
+    verificar(all(not n.startswith(("musica.", "numeros.", "letras.", "solfeo.")) for n in din), "habilidad sin traducir: %s" % din)
     verificar(not pg.evaluate("[...Gioval.i18n.faltantes]"), "claves faltantes: %s" % pg.evaluate("[...Gioval.i18n.faltantes]"))
     igual(sorted(en), sorted(k for k in es if not k.startswith("letras.")), "en tiene que tener EXACTAMENTE las claves de es-AR (menos las de Letras, que enseña español)")
     for c in ("es-419", "es-ES"):
@@ -1764,7 +1765,7 @@ def t_ingles(C):
     verificar(pg.evaluate("document.getElementById('btnWho').textContent") == "👤 Change", "botón Cambiar")
     entrar(pg, "Vale")
     islas = pg.evaluate("[...document.querySelectorAll('#islands .island')].map(x=>x.innerText.split('\\n').slice(1).join('|'))")
-    igual(islas, ["Music Island|Let's play the piano!", "Numbers Island|Let's count and add!", "Isla Letras|¡A jugar con las letras!", "Missions Island|Real things!", "Rhythm Island|Let's keep the beat!", "Animals Island|Soon"], "mapa en inglés")
+    igual(islas, ["Music Island|Let's play the piano!", "Numbers Island|Let's count and add!", "Isla Letras|¡A jugar con las letras!", "Missions Island|Real things!", "Rhythm Island|Let's keep the beat!", "Let's read music|Let's read the notes!", "Animals Island|Soon"], "mapa en inglés")
     foto(pg, "pixel7_60_ingles_mapa"); CAPTURAS.append("pixel7_60_ingles_mapa.png")
     abrir_isla(pg, "Music"); tarjeta(pg, "Today"); pg.wait_for_timeout(400)
     labels = pg.evaluate("[...document.querySelectorAll('.key span')].map(s=>s.textContent).join('')")
@@ -3055,12 +3056,12 @@ def t_ay_no_toca(C):
     res = {}
     for nombre, ruta in (("anterior", "/legacy/index.html"), ("nueva", "/index.html")):
         ctx = C.banco.contexto("360x700"); pg = abrir(ctx, C.url + ruta, store=STORE_KID, errores=C.err if nombre == "nueva" else None, semilla=5); instalar_speak(pg); entrar(pg, "Vale")
-        r = {"mapa": ay_texto(pg, "#islands").replace("🧭\nIsla Misiones\n¡Cosas de verdad!\n", "").replace("🥁\nIsla Ritmo\n¡A marcar el ritmo!\n", "").replace("🔤\nIsla Letras\n¡A jugar con las letras!\n", "").replace("🔒\nIsla Letras\nPronto\n", "")}   # Letras, Misiones y Ritmo (otras ramas) son lo único que se suma al mapa
+        r = {"mapa": ay_texto(pg, "#islands").replace("🧭\nIsla Misiones\n¡Cosas de verdad!\n", "").replace("🥁\nIsla Ritmo\n¡A marcar el ritmo!\n", "").replace("🔤\nIsla Letras\n¡A jugar con las letras!\n", "").replace("🔒\nIsla Letras\nPronto\n", "").replace("🎼\nLeemos música\n¡A leer las notas!\n", "")}   # Letras, Misiones, Ritmo y Leemos música (otras ramas) son lo único que se suma al mapa
         for isla in ("Música", "Números"): abrir_isla(pg, isla); r["menu " + isla] = ay_texto(pg, "#musicMenu,#menuIslaItems")
         res[nombre] = r; ctx.close()
     igual(res["nueva"], res["anterior"], "textos del mapa y de los menús")
-    ctx, pg = ay_pagina(C); igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "letras", "misiones", "ritmo"], "Ayudantes no es una isla de aprendizaje (Misiones es la otra isla sin habilidades)")
-    igual(pg.evaluate("Gioval.islas.habilidades().filter(s=>!s.id.startsWith('rit_')).length"), 68, "habilidades (Música 7 + Números 31 + Letras 30; Ritmo suma las suyas)")
+    ctx, pg = ay_pagina(C); igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "letras", "misiones", "ritmo", "solfeo"], "Ayudantes no es una isla de aprendizaje (Misiones es la otra isla sin habilidades)")
+    igual(pg.evaluate("Gioval.islas.habilidades().filter(s=>!s.id.startsWith('rit_')&&!s.id.startsWith('slf_')).length"), 68, "habilidades (Música 7 + Números 31 + Letras 30; Ritmo y Leemos música suman las suyas)")
     for isla in ("Música", "Números"):    # al llegar al tope en cualquier isla, el flujo anterior sigue igual: "¡Chau, zorro!" cierra y vuelve al menú
         llegar_al_tope(pg, isla); pg.click("#capOk"); pg.wait_for_timeout(120)
         igual(pg.evaluate("document.querySelector('.screen.active').id"), "menuIsla", isla)
@@ -3207,7 +3208,7 @@ def t_dd_entrada(C):
     igual(pg.evaluate("[...document.querySelectorAll('#profiles .song')].map(x=>x.innerText.replace(/\\n/g,'|'))"), ["🦊|Giovanni", "🦊|Valentino", "👫|De a dos", "➕|Nuevo jugador"], "tarjeta en ¿Quién juega?")
     pg.click("[data-modo=dedos]"); pg.wait_for_timeout(120); igual(dd_id(pg), "ddSetup")
     igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-k]')].map(x=>x.querySelector('b').innerText+':'+(x.querySelector('.dd-ord')||{innerText:''}).innerText)"), ["Giovanni:1", "Valentino:2"], "con dos jugadores libres vienen elegidos, en el orden de los perfiles")
-    igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-isla]')].map(x=>x.dataset.isla+(x.classList.contains('sel')?'*':''))"), ["numeros*", "letras"], "islas por toque")
+    igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-isla]')].map(x=>x.dataset.isla+(x.classList.contains('sel')?'*':''))"), ["numeros*", "letras", "solfeo"], "islas por toque")
     verificar(not pg.evaluate("document.getElementById('ddIr').disabled"), "A jugar habilitado con dos")
     pg.click(".dd-chip[data-k='0']"); pg.wait_for_timeout(60)   # saca a Giovanni
     verificar(pg.evaluate("document.getElementById('ddIr').disabled"), "A jugar bloqueado con uno solo"); verificar("Falta elegir" in dd_texto(pg), "avisa que falta alguien")
@@ -3221,7 +3222,7 @@ def t_dd_entrada(C):
     ctx.close()
     # desde el mapa: la tarjeta está en el mapa y "volver" regresa al mapa
     ctx, pg = dd_pagina(C); entrar(pg, "Valentino")
-    igual(pg.evaluate("[...document.querySelectorAll('#islands .island')].map(x=>x.innerText.split('\\n')[1])"), ["Isla Música", "Isla Números", "Isla Letras", "Isla Misiones", "Isla Ritmo", "De a dos", "Isla Animales"], "tarjeta en el mapa")
+    igual(pg.evaluate("[...document.querySelectorAll('#islands .island')].map(x=>x.innerText.split('\\n')[1])"), ["Isla Música", "Isla Números", "Isla Letras", "Isla Misiones", "Isla Ritmo", "Leemos música", "De a dos", "Isla Animales"], "tarjeta en el mapa")
     pg.click("#islands [data-modo=dedos]"); pg.wait_for_timeout(120)
     igual(pg.evaluate("[...document.querySelectorAll('.dd-chip[data-k]')].map(x=>x.querySelector('b').innerText+':'+(x.querySelector('.dd-ord')||{innerText:''}).innerText)"), ["Giovanni:2", "Valentino:1"], "desde el mapa empieza quien estaba jugando")
     pg.click("#ddSetupBack"); pg.wait_for_timeout(100); igual(dd_id(pg), "map", "volver regresa al mapa"); ctx.close()
@@ -3477,7 +3478,7 @@ def t_dd_migracion(C):
 @prueba("de a dos: no cambia nada si no se usa (sesión suelta, tope del motor, informe y mapa de siempre; las islas registradas son las mismas)")
 def t_dd_no_toca(C):
     ctx, pg = dd_pagina(C, st=dd_store(practicando=False)); entrar(pg, "Giovanni")
-    igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "letras", "misiones", "ritmo"], "De a dos no es una isla de aprendizaje")
+    igual(pg.evaluate("PACKS.map(p=>p.id)"), ["musica", "numeros", "letras", "misiones", "ritmo", "solfeo"], "De a dos no es una isla de aprendizaje")
     igual(pg.evaluate("Gioval.modos.map(m=>m.id)"), ["dedos"])
     abrir_isla(pg, "Números"); tarjeta(pg, "Sesión de hoy"); verificar(jugar(pg, perfecto=True) == "fin", "sesión suelta"); cerrar_fin(pg, "#btnFinOk")
     igual(pg.evaluate("S.session"), None); igual(pg.evaluate("document.getElementById('ddEquipo').classList.contains('on')"), False, "la franja del equipo no aparece en una sesión suelta")
@@ -3703,6 +3704,439 @@ def t_probador_textos(C):
         verificar(not err, str(err)); ctx.close()
     finally: b.cerrar()
     return "textos, precarga, inglés e informe, envoltorio"
+
+
+# ================================================================== Isla "Leemos música" (solfeo, lectura musical)
+STORE_SLF = {"profiles": ["Vale"], "limit": {"Vale": 120}}
+SLF_IDS = ["slf_ag", "slf_fs", "slf_amb", "slf_rl", "slf_igd", "slf_pos", "slf_pul", "slf_k_dre", "slf_k_fs", "slf_s_dms", "slf_s_tec", "slf_s_dre", "slf_s_fasol", "slf_lin",
+           "slf_s_lasi", "slf_s_todas", "slf_f_fig", "slf_r_ver", "slf_r_oir", "slf_c_bla", "slf_c_dur", "slf_c_comp", "slf_c_oir", "slf_a_sim", "slf_a_tec", "slf_e_falta", "slf_i_sb", "slf_i_cu"]
+
+def pack_slf(pg): pg.evaluate("PACK=PACKS.find(p=>p.id==='solfeo')")
+
+def entrar_slf(pg, bienvenida=False):
+    abrir_isla(pg, "Leemos")
+    if not bienvenida and pg.evaluate("document.getElementById('slfOv').classList.contains('show')"):
+        pg.click("#slfOv [data-a=cerrar]"); pg.wait_for_timeout(80)
+
+def llenar_intake_slf(pg, edad, oido, piano, penta, ritmo):
+    for k, v in (("edad", edad), ("oido", oido), ("piano", piano), ("penta", penta), ("ritmo", ritmo)):
+        pg.click("#slfOv .slfBtn[data-k='%s'][data-v='%s']" % (k, v))
+    pg.click("#slfOv [data-a=guardarIntake]"); pg.wait_for_timeout(120)
+
+JS_MONTAR_SLF = """([sid,aid])=>{ window.voiceReady=()=>true; const s=Gioval.solfeo.isla.SKILLS.find(x=>x.id===sid); const A=ACTIVITIES[s.type]; const it=A.make(s);
+  S.run++; S.check=false; S.hint=aid; S.session=null; entrarToques(s.name); window.__fin=null; S.onDone=r=>{ window.__fin=r; }; A.jugar(S.run,it,null); return s.type; }"""
+
+def montar_slf(pg, sid, aid=0):
+    t = pg.evaluate(JS_MONTAR_SLF, [sid, aid]); pg.wait_for_timeout(110); return t
+
+def resolver_item(pg, limite=40):
+    """Contesta bien el ítem montado con montar_slf hasta que termina; devuelve el resultado que reporta el motor."""
+    for _ in range(limite):
+        if pg.evaluate("window.__fin"): break
+        t = pg.evaluate(JS_TOQUES)
+        if not t: pg.wait_for_timeout(30); continue
+        ok = [i for i, x in enumerate(t["vals"]) if x == t["w"] and t["ids"][i] not in t["used"] and x not in t["dead"]]
+        pg.evaluate("(()=>{var T=S.tap; window.__ref=[T.it,T.pos,T.miss,T.used.size,T.dead.size]; })()")
+        pg.click(".opt[data-i='%d']" % ok[0], force=True)
+        try: pg.wait_for_function("(function(){var T=S.tap,r=window.__ref; return !T||window.__fin||S.mode!=='play'||T.it!==r[0]||T.pos!==r[1]||T.miss!==r[2]||T.used.size!==r[3]||T.dead.size!==r[4];})()", timeout=2500, polling=15)
+        except Exception: pass
+    return pg.evaluate("window.__fin")
+
+@prueba("Leemos música: el contenido es válido (28 habilidades en 10 bandas, 16 tipos, cada ítem tiene su respuesta, sin tuteo ni elogio a la persona)")
+def t_slf_contenido(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=201); instalar_speak(pg); entrar(pg, "Vale")
+    r = pg.evaluate("""(()=>{ const out=[], I=Gioval.solfeo.isla, S0=I.SKILLS, by=Object.fromEntries(S0.map(s=>[s.id,s])), pos=Object.fromEntries(S0.map((s,i)=>[s.id,i]));
+      window.voiceReady=()=>true;
+      S0.forEach(s=>{ s.req.forEach(r=>{ if(!by[r]) out.push(s.id+': req inexistente '+r); else { if(by[r].banda>s.banda) out.push(s.id+': req de una banda mayor '+r); if(pos[r]>pos[s.id]) out.push(s.id+': req después en la lista '+r); } });
+        (s.soloOrden||[]).forEach(r=>{ if(!s.req.includes(r)) out.push(s.id+': soloOrden que no es req '+r); });
+        if(s.name.startsWith('solfeo.')) out.push(s.id+': sin nombre'); if(!s.edad||s.banda==null||!s.icon||!s.rt) out.push(s.id+': faltan edad/banda/icono/rt'); if(pos[s.id]>0&&S0[pos[s.id]-1].banda>s.banda) out.push(s.id+': lista sin ordenar por banda'); });
+      for(let b=0;b<I.NB;b++){ const sondas=S0.filter(s=>s.banda===b&&s.sonda); if(sondas.length<2) out.push('banda '+b+' con menos de 2 sondas'); }
+      const tipos=new Set(S0.map(s=>s.type)); const vistos=new Set();
+      for(const s of S0){ const A=ACTIVITIES[s.type]; if(!A) { out.push(s.id+': tipo sin actividad '+s.type); continue; } vistos.add(s.type);
+        if(!A.okMsgs||!A.okMsgs.length) out.push(s.id+': sin mensajes de proceso'); if(typeof A.tip!=='function'||typeof A.reveal!=='function') out.push(s.id+': sin pista o revelado');
+        for(let i=0;i<80;i++){ try{ const it=A.make(s); for(const aid of [0,1,2]){ const T={pos:0,reveal:false,used:new Set(),dead:new Set()}; const v=A.view(it,aid,T);
+            if(!v.say||typeof v.say!=='string'||/solfeo\\./.test(v.say)) out.push(s.id+': sin voz o con clave: '+v.say);
+            const vals=v.opts.map(o=>JSON.stringify(o.val)); it.seq.forEach(x=>{ if(!vals.includes(JSON.stringify(x))) out.push(s.id+': la respuesta '+JSON.stringify(x)+' no está entre las opciones (ayuda '+aid+')'); });
+            if(new Set(vals).size!==vals.length) out.push(s.id+': opciones repetidas ('+vals+')'); if(v.opts.length<2) out.push(s.id+': menos de 2 opciones');
+            if(/solfeo\\./.test(v.opts.map(o=>o.html).join('')+(v.stage||''))) out.push(s.id+': clave sin traducir en pantalla'); }
+          const tp=A.tip(it), rv=A.reveal(it,{pos:0}); if(!tp||/solfeo\\./.test(tp)||!rv||/solfeo\\./.test(rv)) out.push(s.id+': pista/revelado vacío o con clave: '+tp+' | '+rv);
+          if(A.sonido){ const ev=A.sonido(it); if(!Array.isArray(ev)) out.push(s.id+': sonido no es lista'); else ev.forEach(e=>{ if(!(e.t>=0)||!(e.m>=30&&e.m<=100)||!(e.d>0)) out.push(s.id+': evento de sonido raro '+JSON.stringify(e)); }); }
+        }catch(e){ out.push(s.id+': '+e.message); break; } } }
+      return {n:S0.length,bandas:I.NB,tipos:tipos.size,errores:[...new Set(out)].slice(0,25)}; })()""")
+    igual(r["errores"], [], "problemas de contenido")
+    igual(r["n"], 28, "habilidades"); igual(r["bandas"], 10, "bandas"); igual(r["tipos"], 16, "tipos de actividad")
+    igual(pg.evaluate("Gioval.solfeo.isla.SKILLS.map(s=>s.id)"), SLF_IDS, "ids de las habilidades (son la clave del progreso guardado: no se renombran)")
+    # textos: sin tuteo (en es-AR se usa voseo), sin elogio a la persona ni lenguaje de rachas
+    txt = pg.evaluate("JSON.stringify(Object.entries(Gioval.i18n.tablas['es-AR'].textos).filter(([k])=>k.startsWith('solfeo.')))")
+    for malo in ("inteligente", "genio", "sos el mejor", "racha", "perdiste", "fallaste", "mal hecho"):
+        verificar(malo not in txt.lower(), "texto no permitido: " + malo)
+    tuteo = re.findall(r"\b(mira|elige|fíjate|pulsa|puedes|tienes|sabes|quieres|tú)\b", txt.lower())
+    verificar(not tuteo, "tuteo en es-AR (se usa voseo): %s" % sorted(set(tuteo)))
+    txt_en = pg.evaluate("JSON.stringify(Object.entries(Gioval.i18n.tablas['en'].textos).filter(([k])=>k.startsWith('solfeo.')))")
+    verificar(not sin_espanol([txt_en]), "español en la tabla en")
+    verificar(not err, str(err)); ctx.close(); return "28 habilidades, 10 bandas, 16 tipos"
+
+@prueba("Leemos música: el pentagrama pone cada nota (Do4 a Do5) en su línea o espacio (regla pura + dibujo SVG)")
+def t_slf_pentagrama(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=202); instalar_speak(pg)
+    # tabla escrita a mano, independiente del código: midi → (escalones sobre el Mi4 = línea de abajo, ¿línea o espacio?, rayita corta propia)
+    ESPERADO = {60: (-2, "linea", True), 62: (-1, "espacio", False), 64: (0, "linea", False), 65: (1, "espacio", False), 67: (2, "linea", False), 69: (3, "espacio", False),
+                71: (4, "linea", False), 72: (5, "espacio", False), 74: (6, "linea", False), 76: (7, "espacio", False), 77: (8, "linea", False)}
+    r = pg.evaluate("""(esp)=>{ const N=Gioval.solfeo.nota, out=[]; const lineas=[0,10,20,30,40];
+      for(const [m,[paso,tipo,rayita]] of Object.entries(esp)){ const n=N.NAT(+m); const P=N.posNota(n);
+        if(P.paso!==paso) out.push('posNota '+m+': paso '+P.paso+' ≠ '+paso); if(P.tipo!==tipo) out.push('posNota '+m+': tipo '+P.tipo+' ≠ '+tipo); if(P.rayita!==rayita) out.push('posNota '+m+': rayita '+P.rayita+' ≠ '+rayita);
+        if(Math.abs(P.y-(40-paso*5))>1e-9) out.push('posNota '+m+': y '+P.y+' ≠ '+(40-paso*5));
+        const d=new DOMParser().parseFromString(N.pentagrama([{n}]).svg,'image/svg+xml'); const c=d.querySelectorAll('ellipse[data-midi]');
+        if(c.length!==1){ out.push('svg '+m+': '+c.length+' cabezas'); continue; } const e=c[0];
+        if(+e.dataset.paso!==paso) out.push('svg '+m+': data-paso '+e.dataset.paso); if(Math.abs(+e.getAttribute('cy')-(40-paso*5))>0.01) out.push('svg '+m+': cy '+e.getAttribute('cy')+' ≠ '+(40-paso*5));
+        if(+e.dataset.midi!==+m) out.push('svg '+m+': data-midi '+e.dataset.midi);
+        const cy=+e.getAttribute('cy'); const sobreLinea=lineas.some(y=>Math.abs(y-cy)<0.01), sobreRayita=[...d.querySelectorAll('line')].some(l=>l.getAttribute('y1')===l.getAttribute('y2')&&Math.abs(+l.getAttribute('y1')-cy)<0.01&&+l.getAttribute('y1')>40);
+        if(tipo==='linea'&&!(sobreLinea||sobreRayita)) out.push('svg '+m+': dice línea pero no está sobre ninguna'); if(tipo==='espacio'&&sobreLinea) out.push('svg '+m+': dice espacio pero está sobre una línea');
+        const rayitas=[...d.querySelectorAll('line')].filter(l=>l.getAttribute('y1')===l.getAttribute('y2')&&+l.getAttribute('y1')>40).length;
+        if(rayitas!==(rayita?1:0)) out.push('svg '+m+': rayitas cortas '+rayitas); }
+      // el pentagrama tiene exactamente 5 líneas y la clave de sol
+      const g=new DOMParser().parseFromString(N.pentagrama([{n:N.NAT(64)}]).svg,'image/svg+xml'); const hs=[...g.querySelectorAll('line')].filter(l=>l.getAttribute('y1')===l.getAttribute('y2')&&+l.getAttribute('y1')<=40&&+l.getAttribute('x2')-+l.getAttribute('x1')>60);
+      if(hs.length!==5) out.push('el pentagrama tiene '+hs.length+' líneas'); if(!g.querySelector('path')) out.push('falta la clave de sol');
+      // sostenido y bemol: se dibuja el signo antes de la cabeza
+      const s=new DOMParser().parseFromString(N.pentagrama([{n:{l:'F',o:4,a:1}},{n:{l:'B',o:4,a:-1}}]).svg,'image/svg+xml'); if(s.querySelectorAll('ellipse[data-midi]').length!==2) out.push('alteradas: cabezas');
+      const ms=[...s.querySelectorAll('ellipse[data-midi]')].map(e=>+e.dataset.midi); if(ms.join()!=='66,70') out.push('midi de Fa# y Sib: '+ms);
+      return out; }""", {str(k): v for k, v in ESPERADO.items()})
+    igual(r, [], "posiciones de las notas")
+    # además, en la pantalla real: la nota de una pregunta "¿Qué nota es esta?" está donde dice posNota
+    pg.evaluate("PACK=PACKS.find(p=>p.id==='solfeo')")
+    for sid in ("slf_s_dms", "slf_s_lasi", "slf_lin"):
+        for _ in range(6):
+            montar_slf(pg, sid, 0)
+            d = pg.evaluate("(()=>{ const e=document.querySelector('#actStage ellipse[data-midi]'); return e&&{paso:+e.dataset.paso,midi:+e.dataset.midi,cy:+e.getAttribute('cy')}; })()")
+            verificar(d and abs(d["cy"] - (40 - d["paso"] * 5)) < 0.01, "%s: la nota dibujada no coincide con su paso: %s" % (sid, d))
+            verificar(60 <= d["midi"] <= 72, "%s: nota fuera de Do4–Do5: %s" % (sid, d))
+    verificar(not err, str(err)); ctx.close(); return "11 notas (Do4 a Fa5) contra una tabla escrita a mano"
+
+@prueba("Leemos música: la escalera por edades se destraba en orden (arranca con 2 habilidades de oído; cada una abre la que sigue)")
+def t_slf_escalera(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=203); instalar_speak(pg); entrar(pg, "Vale"); pack_slf(pg)
+    igual(pg.evaluate("unlockedList().map(s=>s.id)"), ["slf_ag", "slf_fs"], "al principio solo oído (4 años)")
+    # se dominan de a una, en el orden de la lista, y se comprueba qué se abre después de cada una
+    ABRE = {"slf_ag": ["slf_amb"], "slf_fs": ["slf_rl"], "slf_amb": ["slf_igd", "slf_pos"], "slf_rl": ["slf_pul"], "slf_igd": [], "slf_pos": ["slf_k_dre"], "slf_pul": [], "slf_k_dre": ["slf_k_fs"],
+            "slf_k_fs": ["slf_s_dms"], "slf_s_dms": ["slf_s_tec"], "slf_s_tec": ["slf_s_dre"], "slf_s_dre": ["slf_s_fasol"], "slf_s_fasol": ["slf_lin", "slf_f_fig"], "slf_lin": ["slf_s_lasi"],
+            "slf_s_lasi": ["slf_s_todas"], "slf_s_todas": [], "slf_f_fig": ["slf_r_ver"], "slf_r_ver": ["slf_r_oir"], "slf_r_oir": ["slf_c_bla", "slf_a_sim", "slf_e_falta", "slf_i_sb"],
+            "slf_c_bla": ["slf_c_dur"], "slf_c_dur": ["slf_c_comp"], "slf_c_comp": ["slf_c_oir"], "slf_c_oir": [], "slf_a_sim": ["slf_a_tec"], "slf_a_tec": [], "slf_e_falta": [], "slf_i_sb": ["slf_i_cu"], "slf_i_cu": []}
+    for sid in SLF_IDS:
+        antes = set(pg.evaluate("unlockedList().map(s=>s.id)"))
+        verificar(sid in antes, "%s tendría que estar destrabada al llegar a ella (están: %s)" % (sid, sorted(antes)))
+        pg.evaluate("(id)=>{ const st=SK(id); st.mast=true; st.att=6; save(); }", sid)
+        nuevas = sorted(set(pg.evaluate("unlockedList().map(s=>s.id)")) - antes)
+        igual(nuevas, sorted(ABRE[sid]), "tras dominar %s se abre" % sid)
+    verificar(pg.evaluate("SLF=Gioval.solfeo.isla.SKILLS.every(s=>SK(s.id).mast)"), "no se dominaron todas")
+    # lectura de ritmos NO exige leer notas, y las notas de 7+ exigen ritmo antes: lo que no debe pasar
+    pg.evaluate("Gioval.solfeo.isla.SKILLS.forEach(s=>{ const st=SK(s.id); st.mast=false; st.att=0; })")
+    pg.evaluate("['slf_ag','slf_fs','slf_amb','slf_rl','slf_igd','slf_pos','slf_pul','slf_k_dre','slf_k_fs','slf_s_dms','slf_s_tec','slf_s_dre','slf_s_fasol','slf_lin','slf_s_lasi','slf_s_todas'].forEach(i=>SK(i).mast=true)")
+    desb = pg.evaluate("unlockedList().map(s=>s.id)")
+    verificar("slf_f_fig" in desb and "slf_a_sim" not in desb and "slf_e_falta" not in desb and "slf_i_sb" not in desb, "sabiendo todas las notas todavía falta el ritmo para 7+: %s" % desb)
+    verificar(not err, str(err)); ctx.close(); return "28 habilidades en orden"
+
+@prueba("Leemos música: acierto, error, pista que quita una opción, respuesta revelada y ayudas que se retiran (0 → 2)")
+def t_slf_errores(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=204); instalar_speak(pg); entrar(pg, "Vale"); pack_slf(pg)
+    # ítem de pentagrama: se equivoca tres veces → 1.º gesto amable, 2.º pista (se quita una opción), 3.º se muestra la respuesta
+    montar_slf(pg, "slf_s_fasol", 1)   # ayuda 1: las 3 opciones (con ayuda 0 se saca la más lejana y quedan 2)
+    t0 = pg.evaluate(JS_TOQUES); verificar(len(t0["vals"]) == 3, "opciones: %s" % t0)
+    def mal():
+        t = pg.evaluate(JS_TOQUES); i = [k for k, x in enumerate(t["vals"]) if x != t["w"] and t["ids"][k] not in t["used"] and x not in t["dead"]][0]
+        pg.evaluate("S.lastWrong=0"); pg.click(".opt[data-i='%d']" % i, force=True); pg.wait_for_timeout(120)
+    mal(); igual(pg.evaluate("S.tap.miss"), 1, "1 error"); verificar(not pg.evaluate("S.tap.help"), "la pista no llega con el 1.º error")
+    mal(); igual(pg.evaluate("S.tap.miss"), 2, "2 errores"); verificar(pg.evaluate("S.tap.help"), "la pista llega con el 2.º error")
+    igual(pg.evaluate("S.tap.dead.size"), 1, "se quitó una opción equivocada"); verificar("solfeo." not in " ".join(pg.evaluate("window.__LOG")), "clave sin traducir en lo que dijo")
+    dicho = pg.evaluate("window.__LOG"); verificar(any("Saqué una opción" in x for x in dicho), "la pista no se dijo: %s" % dicho[-3:])
+    mal(); verificar(pg.evaluate("S.tap.reveal"), "con el 3.º error se muestra la respuesta"); verificar(pg.evaluate("document.querySelector('#actOpts .opt.target')!==null"), "la opción correcta no se marca")
+    dicho = pg.evaluate("window.__LOG"); verificar(any("Esta nota es" in x for x in dicho), "no explicó la nota: %s" % dicho[-2:])
+    fin = resolver_item(pg); verificar(fin and fin["miss"] == 3 and fin["revealed"], "resultado: %s" % fin)
+    # sin errores: miss 0 y tiempo de respuesta medido
+    montar_slf(pg, "slf_k_dre", 0); fin = resolver_item(pg); verificar(fin and fin["miss"] == 0 and not fin["revealed"] and isinstance(fin["rt"], int), "resultado sin error: %s" % fin)
+    # las ayudas se retiran: con ayuda 0 los botones de nota van pintados y con ayuda 2 no; los de oído traen leyenda con ayuda 0 y 1 y no con 2
+    montar_slf(pg, "slf_s_dre", 0); verificar(pg.evaluate("document.querySelectorAll('#actOpts .slfNm.col').length")>=2, "ayuda 0: las notas van de color")
+    montar_slf(pg, "slf_s_dre", 2); verificar(pg.evaluate("document.querySelectorAll('#actOpts .slfNm.col').length")==0 and pg.evaluate("document.querySelectorAll('#actOpts .slfNm').length")==3, "ayuda 2: sin color y con las 3 opciones")
+    montar_slf(pg, "slf_s_dre", 0); c0 = pg.evaluate("document.querySelector('#actStage ellipse[data-midi]').getAttribute('fill')")
+    montar_slf(pg, "slf_s_dre", 2); c2 = pg.evaluate("document.querySelector('#actStage ellipse[data-midi]').getAttribute('fill')")
+    verificar(c0 != c2, "la nota dibujada debería perder el color con la ayuda 2: %s %s" % (c0, c2))
+    montar_slf(pg, "slf_ag", 0); verificar(pg.evaluate("document.querySelectorAll('#actOpts .cap').length")>=2, "ayuda 0: con leyenda")
+    montar_slf(pg, "slf_ag", 2); verificar(pg.evaluate("document.querySelectorAll('#actOpts .cap').length")==0, "ayuda 2: sin leyenda")
+    montar_slf(pg, "slf_r_ver", 0); verificar(pg.evaluate("document.querySelector('#actStage .slfPlay')!==null && document.querySelectorAll('#actStage svg text').length>=4"), "ayuda 0: botón de escuchar y números de pulso")
+    montar_slf(pg, "slf_r_ver", 2); verificar(pg.evaluate("document.querySelector('#actStage .slfPlay')===null && document.querySelectorAll('#actStage svg text').length===0"), "ayuda 2: sin botón ni números")
+    # chequeo (S.check): un error cierra el ítem como fallado sin ayudas
+    pg.evaluate("window.voiceReady=()=>true; (()=>{ const s=Gioval.solfeo.isla.SKILLS.find(x=>x.id==='slf_k_dre'); const A=ACTIVITIES[s.type]; const it=A.make(s); S.run++; S.check=true; S.hint=0; S.session=null; window.__fin=null; S.onDone=r=>{ window.__fin=r; }; A.jugar(S.run,it,null); })()")
+    pg.wait_for_timeout(100); t = pg.evaluate(JS_TOQUES); i = [k for k, x in enumerate(t["vals"]) if x != t["w"]][0]; pg.click(".opt[data-i='%d']" % i, force=True); pg.wait_for_timeout(700)
+    fin = pg.evaluate("window.__fin"); verificar(fin and fin["miss"] == 1, "en el chequeo un error cierra el ítem: %s" % fin); igual(pg.evaluate("S.check=false"), False)
+    verificar(not err, str(err)); ctx.close()
+
+@prueba("Leemos música: sesión completa, dominio, desbloqueo, salto por dominio rápido y chequeo que lo confirma o lo devuelve a práctica")
+def t_slf_sesion(C):
+    for v in ("pixel7", "740x330"):
+        ctx = C.banco.contexto(v); err = []
+        pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=205); instalar_speak(pg); entrar(pg, "Vale"); entrar_slf(pg)
+        tarjeta(pg, "Sesión de hoy"); pg.wait_for_timeout(400)
+        igual(pg.evaluate("document.querySelector('.screen.active').id"), "act")
+        CAPTURAS.append(foto(pg, v + "_70_leemos_actividad"))
+        verificar(jugar(pg, cada_error=4) == "fin"); cerrar_fin(pg)
+        for _ in range(8):
+            pack_slf(pg)
+            if pg.evaluate("SK('slf_ag').mast"): break
+            pasar_sesiones(pg, "Leemos", 1, perfecto=True)
+        pack_slf(pg); verificar(pg.evaluate("SK('slf_ag').mast"), "slf_ag no quedó dominada")
+        verificar("slf_amb" in pg.evaluate("unlockedList().map(s=>s.id)") or pg.evaluate("SK('slf_amb').mast"), "no se abrió slf_amb")
+        ses = pg.evaluate("window.__LOG.concat(window.__BUB).join(' | ')").lower()
+        for malo in ("inteligente", "genio", "racha", "solfeo."): verificar(malo not in ses, "texto no permitido en la sesión: " + malo)
+        verificar(not err, "%s: %s" % (v, err)); ctx.close()
+    # salto por dominio rápido: respuestas perfectas y rápidas → la que sigue queda "saltada" (a comprobar) y el chequeo la confirma o la devuelve
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=206); instalar_speak(pg); entrar(pg, "Vale"); entrar_slf(pg); pack_slf(pg)
+    for _ in range(10):
+        pasar_sesiones(pg, "Leemos", 1, perfecto=True); pack_slf(pg)
+        if pg.evaluate("SK('slf_ag').mast"): break
+    verificar(pg.evaluate("SK('slf_ag').mast"), "slf_ag no se dominó")
+    sk = pg.evaluate("SK('slf_amb')"); verificar(sk["mast"] and sk["skip"]["estado"] == "pendiente" and sk["skip"]["por"] == "rapido", "slf_amb no quedó saltada: %s" % sk)
+    igual(sk["skip"]["de"], "slf_ag"); verificar(pg.evaluate("!SK('slf_ag').skip"), "la que se domina por práctica no es 'saltada'"); verificar(pg.evaluate("!SK('slf_igd').skip&&!SK('slf_pos').skip"), "no debe encadenar saltos")
+    rep = pg.evaluate("reportText()"); verificar("Saltada por dominio rápido de" in rep and "LEEMOS MÚSICA" in rep.upper(), rep[:600])
+    pg.evaluate("window.__OFF=8*864e5"); abrir_isla(pg, "Leemos"); tarjeta(pg, "Chequeo semanal")
+    items = pg.evaluate("S.session.items.map(i=>i.skill.id)"); verificar("slf_amb" in items, "el chequeo no incluye la saltada: %s" % items)
+    verificar(jugar(pg, perfecto=True) == "fin"); cerrar_fin(pg); pack_slf(pg)
+    igual(pg.evaluate("SK('slf_amb').skip.estado"), "confirmada", "tras acertar en el chequeo")
+    pg.evaluate("(()=>{ SK('slf_amb').skip.estado='pendiente'; save(); })()"); pg.evaluate("window.__OFF=16*864e5")
+    abrir_isla(pg, "Leemos"); tarjeta(pg, "Chequeo semanal"); verificar("slf_amb" in pg.evaluate("S.session.items.map(i=>i.skill.id)"))
+    verificar(jugar(pg, cada_error=1) == "fin"); cerrar_fin(pg); pack_slf(pg)
+    sk = pg.evaluate("SK('slf_amb')"); igual(sk["mast"], False, "debería volver a práctica"); igual(sk["skip"]["estado"], "revertida")
+    verificar(pg.evaluate("unlockedList().some(s=>s.id==='slf_amb')"), "slf_amb vuelve a estar para practicar")
+    verificar(not err, str(err)); ctx.close()
+    # con respuestas lentas (umbral imposible) no se salta nada
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=207); instalar_speak(pg); entrar(pg, "Vale"); entrar_slf(pg); pack_slf(pg)
+    pg.evaluate("Gioval.solfeo.isla.SKILLS.find(s=>s.id==='slf_ag').rapido.rt=-1")
+    for _ in range(8):
+        pasar_sesiones(pg, "Leemos", 1, perfecto=True); pack_slf(pg)
+        if pg.evaluate("SK('slf_ag').mast"): break
+    verificar(pg.evaluate("SK('slf_ag').mast && !SK('slf_amb').skip && !SK('slf_amb').mast"), "se saltó siendo lenta")
+    verificar(not err, str(err)); ctx.close()
+
+NIVELES_SLF = [  # (edad, oido, piano, penta, ritmo) → cuántas marca como sabidas, primera a practicar
+    ((4, 0, 0, 0, 0), 0, "slf_ag"),
+    ((5, 1, 1, 0, 0), 5, "slf_rl"),          # ag fs amb pos k_dre
+    ((6, 2, 2, 2, 1), 15, "slf_s_lasi"),
+    ((7, 99, 99, 99, 99), 6, "slf_pos"),     # "No sé" a los 7: solo lo de oído típico (ag fs amb rl igd pul)
+    ((8, 2, 0, 3, 2), 19, "slf_c_bla"),
+    ((6, 0, 0, 0, 1), 4, "slf_ag"),          # leer ritmo NO supone leer notas: marca fs rl pul f_fig y nada de pentagrama
+]
+
+@prueba("Leemos música: preguntas para adultos (edad + 4 preguntas) → punto de partida con habilidades «saltadas» a comprobar; sobrevive a recargar")
+def t_slf_intake(C):
+    for k, (resp, n, primera) in enumerate(NIVELES_SLF):
+        ctx = C.banco.contexto("360x700"); err = []
+        pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=210 + k); instalar_speak(pg); entrar(pg, "Vale")
+        abrir_isla(pg, "Leemos")
+        verificar(pg.evaluate("document.getElementById('slfOv').classList.contains('show')"), "no aparece la bienvenida para adultos")
+        if k == 0: CAPTURAS.append(foto(pg, "360x700_71_leemos_bienvenida"))
+        pg.click("#slfOv [data-a=bienvenidaSi]"); pasar_gate(pg)
+        pg.click("#slfOv [data-a=guardarIntake]"); verificar("Faltan respuestas" in pg.evaluate("document.getElementById('slfFalta').innerText"), "debería pedir todas las respuestas")
+        if k == 0: CAPTURAS.append(foto(pg, "360x700_72_leemos_intake"))
+        llenar_intake_slf(pg, *resp)
+        if k == 1: CAPTURAS.append(foto(pg, "360x700_73_leemos_intake_sugerido"))
+        pg.click("#slfOv [data-a=usarPunto]"); pg.wait_for_timeout(120); pack_slf(pg)
+        marcadas = pg.evaluate("Gioval.solfeo.isla.SKILLS.filter(s=>SK(s.id).mast).map(s=>s.id)"); igual(len(marcadas), n, "habilidades marcadas %s: %s" % (resp, marcadas))
+        verificar(all(pg.evaluate("SK('%s').skip.estado==='pendiente'&&SK('%s').skip.por==='preguntas'" % (i, i)) for i in marcadas), "las marcadas deben quedar pendientes de comprobar")
+        if k == 5: verificar("slf_s_fasol" not in marcadas and "slf_s_dms" not in marcadas, "leer ritmo no debe marcar notas: %s" % marcadas)
+        igual(pg.evaluate("unlockedList().find(s=>!SK(s.id).mast).id"), primera, "primera habilidad a practicar %s" % (resp,))
+        verificar(not pg.evaluate("document.getElementById('slfOv').classList.contains('show')"))
+        igual(pg.evaluate("store.intake['solfeo|Vale'].edad"), resp[0], "guardó la edad"); igual(pg.evaluate("store.intake['solfeo|Vale'].inicio.origen"), "preguntas")
+        igual(pg.evaluate("store.version"), 4, "el esquema del almacén no cambió (sin migración nueva)")
+        pg.reload(); esperar_listo(pg); instalar_speak(pg); entrar(pg, "Vale"); abrir_isla(pg, "Leemos")
+        verificar(not pg.evaluate("document.getElementById('slfOv').classList.contains('show')"), "volvió a preguntar")
+        igual(pg.evaluate("store.intake['solfeo|Vale'].resp.oido"), None if resp[1] == 99 else resp[1], "sobrevive a recargar")
+        verificar(not err, str(err)); ctx.close()
+    # el panel de adultos (engranaje) tiene el botón y dice el estado; el informe general arranca con el punto de partida
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=219); instalar_speak(pg); entrar(pg, "Vale")
+    abrir_panel(pg); verificar("Leemos música: punto de partida" in pg.evaluate("document.getElementById('btnSlfInicio').innerText"), "botón del panel"); verificar("Todavía no se respondieron" in pg.evaluate("document.getElementById('slfPanelInfo').innerText"))
+    pg.click("#btnSlfInicio"); pg.wait_for_selector("#slfOv.show"); llenar_intake_slf(pg, 5, 1, 1, 0, 0); pg.click("#slfOv [data-a=usarPunto]"); pg.wait_for_timeout(100)
+    abrir_panel(pg); verificar("5 habilidades marcadas como sabidas" in pg.evaluate("document.getElementById('slfPanelInfo').innerText"), pg.evaluate("document.getElementById('slfPanelInfo').innerText"))
+    pg.evaluate("document.getElementById('panel').classList.remove('show')")
+    rep = pg.evaluate("reportText()"); verificar("PUNTO DE PARTIDA — LEEMOS MÚSICA" in rep and "5 habilidades marcadas como sabidas" in rep, rep[:700])
+    verificar(not err, str(err)); ctx.close(); return "6 combinaciones de respuestas"
+
+JS_ITEM_SLF = "(S.tap&&S.mode==='play'&&S.tap.v&&S.tap.it!==window.__ult)?(function(){var T=S.tap;return {w:T.it.seq[T.pos],vals:T.v.opts.map(function(o){return o.val}),banda:T.it.skill.banda};})():null"
+
+def jugar_ubic_slf(pg, conoce):
+    """Un chico que acierta todo hasta la banda `conoce` y en el resto toca «No sé»."""
+    n = 0; t0 = time.time()
+    while time.time() - t0 < 90:
+        pg.wait_for_timeout(30)
+        if pg.evaluate("document.getElementById('gateBox').classList.contains('show')"): return n
+        t = pg.evaluate(JS_ITEM_SLF)
+        if not t: continue
+        want = t["w"] if t["banda"] <= conoce else "__nose"
+        i = t["vals"].index(want)
+        pg.evaluate("(()=>{ var T=S.tap; window.__ult=T.it; window.__ref=[T.pos,T.miss,T.used.size]; })()")
+        pg.click(".opt[data-i='%d']" % i, force=True)
+        try:
+            pg.wait_for_function("(function(){var T=S.tap,r=window.__ref; return !T||S.mode!=='play'||T.it!==window.__ult||T.pos!==r[0]||T.miss!==r[1]||T.used.size!==r[2];})()", timeout=1500, polling=15); n += 1
+        except Exception: pg.evaluate("window.__ult=null")
+    raise Falla("la ubicación no terminó")
+
+@prueba("Leemos música: juego de ubicación adaptativo con respuestas simuladas (sube, baja, para y no pasa de 16 preguntas); el adulto ajusta y acepta")
+def t_slf_ubicacion(C):
+    casos = [((4, 99, 99, 99, 99), -1, 0), ((5, 99, 99, 99, 99), 3, 4), ((6, 99, 99, 99, 99), 5, 6), ((7, 99, 99, 99, 99), -1, 0), ((8, 99, 99, 99, 99), 9, 8)]
+    detalle = []
+    for k, (resp, conoce, esperado) in enumerate(casos):
+        ctx = C.banco.contexto("360x700"); err = []
+        pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=220 + k); instalar_speak(pg); entrar(pg, "Vale")
+        abrir_isla(pg, "Leemos"); pg.click("#slfOv [data-a=bienvenidaSi]"); pasar_gate(pg); llenar_intake_slf(pg, *resp); pg.click("#slfOv [data-a=jugarUbic]"); pg.wait_for_timeout(300)
+        igual(pg.evaluate("document.querySelector('.screen.active').id"), "act", "pantalla de juego")
+        if k == 1:
+            CAPTURAS.append(foto(pg, "360x700_74_leemos_ubicacion"))
+            verificar(pg.evaluate("document.getElementById('btnActSkip').style.display==='none'"), "«Seguir» no debe verse en la ubicación")
+            verificar("No sé" in pg.evaluate("document.getElementById('actOpts').innerText"), "falta «No sé»")
+        n = jugar_ubic_slf(pg, conoce)
+        pend = pg.evaluate("store.intake['solfeo|Vale'].ubicacionPend"); verificar(pend, "no guardó el resultado pendiente")
+        igual(pend["iniPropuesto"], esperado, "banda propuesta (conoce hasta %s, respuestas %s)" % (conoce, resp))
+        verificar(2 <= pend["n"] <= 16, "preguntas: %d" % pend["n"]); igual(pend["n"], n, "preguntas contadas")
+        pack_slf(pg); igual(pg.evaluate("Gioval.solfeo.isla.SKILLS.filter(s=>SK(s.id).mast).length"), 0, "no se marcó nada antes de aceptar")
+        pasar_gate(pg); pg.wait_for_selector("#slfOv.show"); txt = pg.evaluate("document.querySelector('#slfOv .slfCard').innerText")
+        verificar("Resultado del juego de ubicación" in txt and "Banda 1" in txt, txt[:200])
+        final = esperado
+        if k == 1:
+            CAPTURAS.append(foto(pg, "360x700_75_leemos_resumen"))
+            pg.click("#slfOv [data-a=antes]"); final = esperado - 1
+            verificar("Empezar antes" in pg.evaluate("document.querySelector('#slfOv .slfCard').innerText"))
+        pg.click("#slfOv [data-a=aceptarUbic]"); pg.wait_for_timeout(120); pack_slf(pg)
+        ini = pg.evaluate("store.intake['solfeo|Vale'].inicio"); igual(ini["banda"], final, "banda aceptada"); igual(ini["origen"], "ajustado" if k == 1 else "ubicacion", "origen")
+        igual(pg.evaluate("Gioval.solfeo.isla.SKILLS.filter(s=>SK(s.id).mast).length"), pg.evaluate("Gioval.solfeo.isla.hastaBanda(%d).size" % final), "habilidades marcadas")
+        verificar(pg.evaluate("SK(Gioval.solfeo.isla.SKILLS.find(s=>SK(s.id).mast)?.id||'x').skip?.por==='ubicacion'") or final == 0, "las marcadas son «saltadas por ubicación»")
+        verificar(pg.evaluate("!store.intake['solfeo|Vale'].ubicacionPend && !!store.intake['solfeo|Vale'].ubicacion"), "no limpió el pendiente")
+        detalle.append("conoce %s→banda %d en %d preguntas" % (conoce, final, n)); verificar(not err, str(err)); ctx.close()
+    # descartar no cambia nada; en horizontal se ve bien
+    ctx = C.banco.contexto("740x330"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=229); instalar_speak(pg); entrar(pg, "Vale"); abrir_isla(pg, "Leemos")
+    pg.click("#slfOv [data-a=bienvenidaSi]"); pasar_gate(pg); llenar_intake_slf(pg, 6, 99, 99, 99, 99); pg.click("#slfOv [data-a=jugarUbic]"); pg.wait_for_timeout(300)
+    CAPTURAS.append(foto(pg, "740x330_74_leemos_ubicacion"))
+    jugar_ubic_slf(pg, 4); pasar_gate(pg); pg.wait_for_selector("#slfOv.show"); CAPTURAS.append(foto(pg, "740x330_75_leemos_resumen"))
+    mal = pg.evaluate(JS_TABLET); verificar(not [m for m in mal if "slf" in m], "resumen en horizontal: %s" % mal)
+    pg.click("#slfOv [data-a=descartarUbic]"); pg.wait_for_timeout(100); pack_slf(pg)
+    igual(pg.evaluate("Gioval.solfeo.isla.SKILLS.filter(s=>SK(s.id).mast).length"), 0, "descartar no debe marcar nada")
+    verificar(pg.evaluate("!store.intake['solfeo|Vale'].ubicacionPend"), "descartar limpia el pendiente")
+    verificar(not err, str(err)); ctx.close()
+    return "; ".join(detalle)
+
+@prueba("Leemos música: informe para adultos, tope diario y cartel de fin")
+def t_slf_informe(C):
+    for v in ("360x700", "740x330"):
+        ctx = C.banco.contexto(v); err = []
+        pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=230); instalar_speak(pg); entrar(pg, "Vale"); abrir_isla(pg, "Leemos")
+        pg.click("#slfOv [data-a=bienvenidaSi]"); pasar_gate(pg); llenar_intake_slf(pg, 5, 1, 1, 0, 0); pg.click("#slfOv [data-a=usarPunto]"); pg.wait_for_timeout(100); pack_slf(pg)
+        for dia in range(3):
+            pg.evaluate("window.__OFF=%d*864e5" % (dia * 2)); pasar_sesiones(pg, "Leemos", 1, perfecto=True)
+        abrir_isla(pg, "Leemos"); tarjeta(pg, "Informe para adultos"); pasar_gate(pg); pg.wait_for_selector("#slfOv.show")
+        txt = pg.evaluate("document.getElementById('slfPre').innerText")
+        for frag in ("INFORME DE LEEMOS MÚSICA — VALE", "PUNTO DE PARTIDA — LEEMOS MÚSICA", "HABILIDADES", "Aciertos al primer intento", "Retención", "CHEQUEOS SIN AYUDA", "estimaciones de diseño"):
+            verificar(frag in txt, "falta «%s» en el informe:\n%s" % (frag, txt[:900]))
+        CAPTURAS.append(foto(pg, v + "_76_leemos_informe"))
+        mal = [m for m in pg.evaluate(JS_TABLET) if "slf" in m]; verificar(not mal, "informe: %s" % mal)
+        pg.click("#slfOv [data-a=cerrar]")
+        verificar(not err, "%s: %s" % (v, err)); ctx.close()
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=231); instalar_speak(pg); entrar(pg, "Vale")
+    entrar_slf(pg); llegar_al_tope(pg, "Leemos")
+    verificar(pg.evaluate("document.getElementById('capBox').classList.contains('show')"), "no apareció el tope diario")
+    verificar("tu piano" in pg.evaluate("document.getElementById('capBox').innerText").lower() or "piano" in pg.evaluate("document.getElementById('capBox').innerText").lower(), pg.evaluate("document.getElementById('capBox').innerText"))
+    verificar(not err, str(err)); ctx.close()
+
+JS_REVISAR_SLF = """(()=>{ const out=[]; const vw=innerWidth, vh=innerHeight;
+  document.querySelectorAll('#actStage *, #actOpts .opt, #actOpts .opt *').forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return;
+    if(r.right>vw+1.5||r.left<-1.5||r.bottom>vh+1.5||r.top<-1.5){ if(e.tagName==='line'||e.tagName==='path'||e.tagName==='rect'||e.tagName==='ellipse'||e.tagName==='circle'||e.tagName==='text'||e.tagName==='g') { const sv=e.ownerSVGElement&&e.ownerSVGElement.getBoundingClientRect(); if(sv&&sv.right<=vw+1.5&&sv.left>=-1.5&&sv.bottom<=vh+1.5&&sv.top>=-1.5) return; } out.push('fuera de pantalla '+e.tagName+'.'+(e.className.baseVal!==undefined?e.className.baseVal:e.className)); } });
+  document.querySelectorAll('#actOpts .opt').forEach(e=>{ if(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2) out.push('opción cortada '+e.className+' '+e.scrollWidth+'x'+e.scrollHeight+' en '+e.clientWidth+'x'+e.clientHeight); });
+  const st=document.getElementById('actStage'); if(st.scrollHeight>st.clientHeight+2||st.scrollWidth>st.clientWidth+2) out.push('escenario cortado '+st.scrollWidth+'x'+st.scrollHeight+' en '+st.clientWidth+'x'+st.clientHeight);
+  document.querySelectorAll('#actStage svg').forEach(s=>{ const r=s.getBoundingClientRect(); if(r.height<24||r.width<24) out.push('dibujo diminuto '+Math.round(r.width)+'x'+Math.round(r.height)); });
+  return out; })()"""
+
+@prueba("Leemos música: cada tipo de actividad (ayuda 0 y 2) se ve bien en teléfono, horizontal y tablets: sin desborde, sin cortes, toques de 48 px")
+def t_slf_pantallas(C):
+    mal = []; n = 0
+    for v in ("pixel7", "360x700", "740x330", "820x1180", "1280x800"):
+        ctx = C.banco.contexto(v); err = []
+        pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=240, congelar=True); instalar_speak(pg); entrar(pg, "Vale"); pack_slf(pg)
+        for sid in SLF_IDS:
+            for aid in (0, 2):
+                for rep in range(2 if aid == 0 else 1):
+                    montar_slf(pg, sid, aid); n += 1
+                    for m in pg.evaluate(JS_REVISAR_SLF): mal.append("%s %s ayuda %d: %s" % (v, sid, aid, m))
+                    for m in pg.evaluate(JS_TABLET):
+                        if "slf" in m or ".opt" in m or "actStage" in m: mal.append("%s %s ayuda %d: %s" % (v, sid, aid, m))
+            if sid in ("slf_k_dre", "slf_s_tec", "slf_r_ver", "slf_i_cu", "slf_c_comp"): CAPTURAS.append(foto(pg, "%s_77_leemos_%s" % (v, sid)))
+        verificar(not err, "%s: %s" % (v, err)); ctx.close()
+    verificar(not mal, "problemas de pantalla (%d): %s" % (len(mal), mal[:8]))
+    return "%d pantallas en 5 tamaños" % n
+
+@prueba("Leemos música: seudo-idiomas (+40 %, derecha a izquierda) no rompen las pantallas, y en inglés no queda español ni claves faltantes")
+def t_slf_idiomas(C):
+    mal = []
+    for idioma in ("qps-ploc", "qps-plocm"):
+        for v in ("360x700", "740x330", "820x1180"):
+            ctx = C.banco.contexto(v); err = []
+            pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=250, congelar=True, extra_init="localStorage.setItem('gioval_idioma','%s');" % idioma); instalar_speak(pg); entrar(pg, "Vale"); pack_slf(pg)
+            for sid in ("slf_ag", "slf_pos", "slf_k_dre", "slf_s_tec", "slf_lin", "slf_f_fig", "slf_r_oir", "slf_c_comp", "slf_a_sim", "slf_i_cu"):
+                montar_slf(pg, sid, 0)
+                for m in pg.evaluate(JS_REVISAR_SLF): mal.append("%s %s %s: %s" % (idioma, v, sid, m))
+            if v == "360x700" and idioma == "qps-ploc": CAPTURAS.append(foto(pg, "360x700_78_leemos_pseudo"))
+            pg.evaluate("S.run++; resetFlow(); goMap()"); pg.evaluate("PACK=PACKS.find(p=>p.id==='solfeo'); goMenuIsla()"); pg.wait_for_timeout(150)
+            for m in pg.evaluate(JS_DESBORDES): mal.append("%s %s menú: %s" % (idioma, v, m))
+            igual(pg.evaluate("[...Gioval.i18n.faltantes]"), [], "claves faltantes en %s" % idioma)
+            verificar(not err, "%s %s: %s" % (idioma, v, err)); ctx.close()
+    verificar(not mal, "desbordes: %s" % mal[:6])
+    # inglés: una sesión completa, el menú y las explicaciones, sin una palabra en español
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=251, extra_init="localStorage.setItem('gioval_idioma','en');"); instalar_speak(pg); entrar(pg, "Vale")
+    pg.click(".island:has-text('read music') >> nth=0"); pg.wait_for_timeout(200)
+    textos = [pg.evaluate("document.getElementById('slfOv').innerText")]
+    pg.click("#slfOv [data-a=bienvenidaSi]"); pasar_gate(pg); textos.append(pg.evaluate("document.getElementById('slfOv').innerText"))
+    llenar_intake_slf(pg, 7, 99, 99, 99, 99); textos.append(pg.evaluate("document.getElementById('slfOv').innerText")); pg.click("#slfOv [data-a=usarPunto]"); pg.wait_for_timeout(100)
+    textos.append(pg.evaluate("document.getElementById('menuIslaItems').innerText"))
+    tarjeta(pg, "Today"); verificar(jugar(pg, cada_error=3) == "fin"); cerrar_fin(pg)
+    # explicaciones y pistas en inglés de todos los tipos (ítems montados, con 3 errores para llegar a la respuesta)
+    pack_slf(pg)
+    for sid in SLF_IDS:
+        for aid in (0, 2):
+            montar_slf(pg, sid, aid); textos.append(pg.evaluate("S.tap.v.say")); textos.append(pg.evaluate("document.getElementById('actStage').innerText + ' ' + document.getElementById('actOpts').innerText"))
+        textos.append(pg.evaluate("(()=>{ const T=S.tap, A=ACTIVITIES[T.it.skill.type]; return A.tip(T.it)+' | '+A.reveal(T.it,T); })()"))
+    dicho = pg.evaluate("window.__LOG.concat(window.__BUB)") + textos
+    verificar(not sin_espanol(dicho), "español en la isla en inglés: %s" % sin_espanol(dicho)[:4]); verificar(not any("solfeo." in x for x in dicho), "clave sin traducir: %s" % [x for x in dicho if "solfeo." in x][:3])
+    igual(pg.evaluate("[...Gioval.i18n.faltantes]"), [], "claves faltantes en inglés")
+    verificar(any("Let's read" in x or "read music" in x.lower() for x in textos), "el nombre en inglés no aparece")
+    # las notas se nombran Do-Re-Mi en español y C-D-E en inglés
+    montar_slf(pg, "slf_s_dre", 0)
+    verificar(set(pg.evaluate("[...document.querySelectorAll('#actOpts .slfNm')].map(e=>e.innerText)")) <= {"C", "D", "E"}, "en inglés las notas son C D E")
+    pg.evaluate("Gioval.i18n.usar('es-AR')"); montar_slf(pg, "slf_s_dre", 0)
+    verificar(set(pg.evaluate("[...document.querySelectorAll('#actOpts .slfNm')].map(e=>e.innerText)")) <= {"Do", "Re", "Mi"}, "en español las notas son Do Re Mi")
+    verificar(not err, str(err)); ctx.close()
+
+@prueba("Leemos música: el sonido de cada tipo usa el módulo de sonido (notas MIDI razonables) y se corta al cambiar de ítem")
+def t_slf_sonido(C):
+    ctx = C.banco.contexto("360x700"); err = []
+    pg = abrir(ctx, C.url + "/index.html", store=STORE_SLF, errores=err, semilla=260, rapido=False); instalar_speak(pg); entrar(pg, "Vale"); pack_slf(pg)
+    pg.evaluate("window.__TONOS=[]; window.tone=function(m,d,v){ window.__TONOS.push([m,d,v]); };")
+    for sid in ("slf_ag", "slf_fs", "slf_rl", "slf_igd", "slf_pul", "slf_r_ver", "slf_r_oir", "slf_c_oir", "slf_i_sb"):
+        pg.evaluate("window.__TONOS.length=0"); montar_slf(pg, sid, 0)
+        verificar(pg.evaluate("document.querySelector('#actStage [data-slf=play]')!==null"), "%s: falta el botón de escuchar" % sid)
+        pg.evaluate("(()=>{ const T=S.tap; const A=ACTIVITIES[T.it.skill.type]; Gioval.solfeo.isla.suena(A.sonido(T.it)); })()"); pg.wait_for_timeout(1600)
+        ton = pg.evaluate("window.__TONOS"); verificar(len(ton) >= 2, "%s: no sonó nada (%s)" % (sid, ton))
+        verificar(all(30 <= m <= 100 and 0 < d <= 3 and 0 < v <= 1 for m, d, v in ton), "%s: nota fuera de rango %s" % (sid, ton[:3]))
+    # el botón ▶ vuelve a hacer sonar el ítem
+    pg.evaluate("window.__TONOS.length=0"); montar_slf(pg, "slf_ag", 0); pg.click("#actStage [data-slf=play]"); pg.wait_for_timeout(500)
+    verificar(len(pg.evaluate("window.__TONOS")) >= 1, "el botón no hizo sonar")
+    # al pasar a otro ítem lo anterior se corta
+    pg.evaluate("window.__TONOS.length=0"); pg.evaluate("(()=>{ const T=S.tap; Gioval.solfeo.isla.suena([{t:0,m:60},{t:400,m:62},{t:800,m:64}]); S.tap=null; })()"); pg.wait_for_timeout(1300)
+    verificar(len(pg.evaluate("window.__TONOS")) <= 1, "sigue sonando después de salir del ítem: %s" % pg.evaluate("window.__TONOS"))
+    verificar(not err, str(err)); ctx.close()
 
 # ================================================================== runner
 class Ctx: pass
